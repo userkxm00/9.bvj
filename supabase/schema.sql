@@ -43,3 +43,30 @@ create policy "leads_update_authenticated"
 
 -- ملاحظة: حساب الأدمن يُنشأ من Dashboard → Authentication → Users → Invite user
 -- (بريدك + كلمة مرور) — لا يُنشأ من الموقع العام.
+
+-- ============================================================
+-- v2: أرقام حية + روابط الحلقات (يوتيوب)
+-- ============================================================
+
+-- settings: مفتاح/قيمة — الأرقام تُحدَّث من الأدمن وتظهر فوراً
+create table if not exists public.settings (
+  key        text primary key,
+  value      jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.settings enable row level security;
+create policy "settings_select_public" on public.settings for select to anon using (true);
+create policy "settings_write_auth"   on public.settings for insert to authenticated with check (true);
+create policy "settings_update_auth"  on public.settings for update to authenticated using (true);
+
+-- episodes: روابط يوتيوب/بلاييست للحلقات (يُدمج مع البيانات الثابتة في الصفحة)
+create table if not exists public.episodes (
+  num        text primary key,          -- رقم الحلقة أو 'playlist'
+  youtube    text,
+  type       text not null default 'episode' check (type in ('episode','playlist')),
+  updated_at timestamptz not null default now()
+);
+alter table public.episodes enable row level security;
+create policy "episodes_select_public" on public.episodes for select to anon using (true);
+create policy "episodes_write_auth"    on public.episodes for insert to authenticated with check (true);
+create policy "episodes_update_auth"   on public.episodes for update to authenticated using (true);

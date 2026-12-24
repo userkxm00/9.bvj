@@ -1,11 +1,11 @@
 ---
-import { n, type Locale } from '../i18n';
+import { n, href, type Locale } from '../i18n';
 import site from '../data/site.json';
 
 /**
  * بطاقة ريلز — أسلوب مجلّة (Editorial)
- * غلاف طباعي مصمم يدوياً (رقم + عنوان) — لا صور مكسورة، لا أزرار Play لامعة
- * إذا أُضيف حقل cover في reels.json يظهر الصورة تلقائياً
+ * الغلاف طباعي مصمّم يدوياً (لا صور مكسورة) — يظهر الصورة إذا وُجد حقل cover
+ * سفل البطاقة: رابط الحلقة (هايبريد) ← → إنستغرام
  */
 export interface Reel {
   id: number | string;
@@ -27,26 +27,30 @@ interface Props {
   index: number;
 }
 const { reel, locale, index } = Astro.props;
-const url = `${site.igReelBase}${reel.sc}/`;
+const igUrl = `${site.igReelBase}${reel.sc}/`;
 const numStr = n(index + 1, locale);
-const idx = locale === 'ar' ? numStr.padStart(2, '٠') : numStr.padStart(2, '0');
+const idx = numStr.padStart(2, '0');
 const date = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
   day: 'numeric',
   month: 'short',
   year: 'numeric',
 }).format(new Date(reel.date));
 const viewsLabel = reel.views != null ? n(reel.views, locale) : '—';
+const epHref = reel.ep ? `${href(locale, '/episodes')}#ep-${encodeURIComponent(reel.ep)}` : null;
 ---
 
 <article data-reveal class="group">
-  <a
-    href={url}
-    target="_blank"
-    rel="noopener noreferrer"
-    class="block border border-gold/15 bg-surface transition-colors duration-300 hover:border-gold/50"
+  <div
+    class="border border-gold/15 bg-surface transition-colors duration-300 hover:border-gold/50"
   >
-    <!-- الغلاف الطباعي (أو الصورة إن وُجدت) -->
-    <div class="relative aspect-[4/5] overflow-hidden bg-surface2">
+    <!-- الغلاف -->
+    <a
+      href={igUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="relative block aspect-[4/5] overflow-hidden bg-surface2"
+      aria-label={reel.title}
+    >
       {
         reel.cover ? (
           <img
@@ -60,7 +64,6 @@ const viewsLabel = reel.views != null ? n(reel.views, locale) : '—';
           />
         ) : (
           <>
-            <!-- نقش خفيف خلف الغلاف -->
             <svg class="absolute inset-0 h-full w-full opacity-[0.06]" aria-hidden="true">
               <defs>
                 <pattern id={`rc-${reel.id}`} width="64" height="64" patternUnits="userSpaceOnUse">
@@ -87,9 +90,9 @@ const viewsLabel = reel.views != null ? n(reel.views, locale) : '—';
           </>
         )
       }
-    </div>
+    </a>
 
-    <!-- صفوف المعلومات — small-caps تحريرية -->
+    <!-- صفوف المعلومات -->
     <div class="px-5 py-4">
       <div class="flex items-center justify-between border-b border-gold/10 pb-3">
         <span class="smallcaps text-muted">{date}</span>
@@ -106,11 +109,24 @@ const viewsLabel = reel.views != null ? n(reel.views, locale) : '—';
         </span>
       </div>
       <div class="mt-4 flex items-center justify-between">
-        <span class="smallcaps text-gold opacity-0 transition-opacity group-hover:opacity-100">
-          {locale === 'ar' ? 'شاهد على إنستغرام ↗' : 'Watch on Instagram ↗'}
-        </span>
-        <span class="font-display text-xs text-muted/70">@{site.handle}</span>
+        {
+          epHref ? (
+            <a href={epHref} class="smallcaps text-gold hover:text-goldsoft">
+              ← {locale === 'ar' ? `حلقة ${reel.title}` : `Episode ${reel.title}`}
+            </a>
+          ) : (
+            <span class="smallcaps text-muted">{site.handle}</span>
+          )
+        }
+        <a
+          href={igUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-sm text-muted transition-colors group-hover:text-gold"
+        >
+          ↗
+        </a>
       </div>
     </div>
-  </a>
+  </div>
 </article>

@@ -1,14 +1,126 @@
 [
-  { "id": 41, "sc": "DhTf6IaIWMG", "ep": "١١", "title": "وحي ١١", "date": "2026-12-23", "likes": 284, "views": 560, "dur": "28" },
-  { "id": 40, "sc": "DhSoW9bIB_4", "ep": "٢٨", "title": "وحي ٢٨", "date": "2026-12-23", "likes": 32, "views": null, "dur": "15" },
-  { "id": 39, "sc": "DhQ3cRKIp_y", "ep": "٢٨", "title": "وحي ٢٨", "date": "2026-12-22", "likes": 18559, "views": null, "dur": "42", "featured": true },
-  { "id": 37, "sc": "DhQZVu0oXHx", "ep": "٢٧", "title": "وحي ٢٧", "date": "2026-12-22", "likes": 154, "views": null, "dur": "58" },
-  { "id": "37b", "sc": "DhONEgSNVb2", "ep": "٢٥", "title": "وحي ٢٥", "date": "2026-12-21", "likes": 113, "views": null, "dur": "31" },
-  { "id": 36, "sc": "DhN9RVGI_dq", "ep": "٢٥", "title": "وحي ٢٥", "date": "2026-12-21", "likes": 118, "views": null, "dur": "32" },
-  { "id": 35, "sc": "DhNV7XCNXK1", "ep": "٢٦", "title": "وحي ٢٦", "date": "2026-12-21", "likes": 100, "views": 396, "dur": "35" },
-  { "id": 32, "sc": "DhLpzwAo5lr", "ep": "ملك", "title": "سورة الملك", "date": "2026-12-20", "likes": 42824, "views": 144170, "dur": "52", "featured": true, "crown": true },
-  { "id": 33, "sc": "DhLMjvNIH4X", "ep": "٢٦", "title": "وحي ٢٦", "date": "2026-12-20", "likes": 78, "views": 332, "dur": "10" },
-  { "id": "32b", "sc": "DhGMjAXojlU", "ep": "", "title": "وحي", "date": "2026-12-18", "likes": 68, "views": 295, "dur": "43" },
-  { "id": 31, "sc": "DeFOuo6In4s", "ep": "", "title": "وحي", "date": "2026-10-04", "likes": 149, "views": 645, "dur": "33", "featured": true },
-  { "id": 30, "sc": "Dd_zwGpoVfr", "ep": "", "title": "وحي", "date": "2026-10-02", "likes": 107, "views": 565, "dur": "38" }
+  {
+    "id": 41,
+    "sc": "DhTf6IaIWMG",
+    "ep": "11",
+    "title": "وحي 11",
+    "date": "2026-12-23",
+    "likes": 284,
+    "views": 560,
+    "dur": "28"
+  },
+  {
+    "id": 40,
+    "sc": "DhSoW9bIB_4",
+    "ep": "28",
+    "title": "وحي 28",
+    "date": "2026-12-23",
+    "likes": 32,
+    "views": null,
+    "dur": "15"
+  },
+  {
+    "id": 39,
+    "sc": "DhQ3cRKIp_y",
+    "ep": "28",
+    "title": "وحي 28",
+    "date": "2026-12-22",
+    "likes": 18559,
+    "views": null,
+    "dur": "42",
+    "featured": true
+  },
+  {
+    "id": 37,
+    "sc": "DhQZVu0oXHx",
+    "ep": "27",
+    "title": "وحي 27",
+    "date": "2026-12-22",
+    "likes": 154,
+    "views": null,
+    "dur": "58"
+  },
+  {
+    "id": "37b",
+    "sc": "DhONEgSNVb2",
+    "ep": "25",
+    "title": "وحي 25",
+    "date": "2026-12-21",
+    "likes": 113,
+    "views": null,
+    "dur": "31"
+  },
+  {
+    "id": 36,
+    "sc": "DhN9RVGI_dq",
+    "ep": "25",
+    "title": "وحي 25",
+    "date": "2026-12-21",
+    "likes": 118,
+    "views": null,
+    "dur": "32"
+  },
+  {
+    "id": 35,
+    "sc": "DhNV7XCNXK1",
+    "ep": "26",
+    "title": "وحي 26",
+    "date": "2026-12-21",
+    "likes": 100,
+    "views": 396,
+    "dur": "35"
+  },
+  {
+    "id": 32,
+    "sc": "DhLpzwAo5lr",
+    "ep": "ملك",
+    "title": "سورة الملك",
+    "date": "2026-12-20",
+    "likes": 42824,
+    "views": 144170,
+    "dur": "52",
+    "featured": true,
+    "crown": true
+  },
+  {
+    "id": 33,
+    "sc": "DhLMjvNIH4X",
+    "ep": "26",
+    "title": "وحي 26",
+    "date": "2026-12-20",
+    "likes": 78,
+    "views": 332,
+    "dur": "10"
+  },
+  {
+    "id": "32b",
+    "sc": "DhGMjAXojlU",
+    "ep": "",
+    "title": "وحي",
+    "date": "2026-12-18",
+    "likes": 68,
+    "views": 295,
+    "dur": "43"
+  },
+  {
+    "id": 31,
+    "sc": "DeFOuo6In4s",
+    "ep": "",
+    "title": "وحي",
+    "date": "2026-10-04",
+    "likes": 149,
+    "views": 645,
+    "dur": "33",
+    "featured": true
+  },
+  {
+    "id": 30,
+    "sc": "Dd_zwGpoVfr",
+    "ep": "",
+    "title": "وحي",
+    "date": "2026-10-02",
+    "likes": 107,
+    "views": 565,
+    "dur": "38"
+  }
 ]

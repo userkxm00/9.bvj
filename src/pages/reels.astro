@@ -9,7 +9,8 @@ const locale = getLocale(Astro.currentLocale);
 const d = dict(locale);
 const reels = reelsRaw as Reel[];
 
-const score = (r: Reel) => r.views ?? r.likes * 3;
+// الترتيب "الأعلى أداءً" = مشاهدات حقيقية فقط (المخفية تذهب للنهاية بلا تقدير)
+const score = (r: Reel) => r.views ?? -1;
 const newest = [...reels].sort((a, b) => +new Date(b.date) - +new Date(a.date));
 const top = [...reels].sort((a, b) => score(b) - score(a));
 // الترتيب الافتراضي: الأحدث أولاً
