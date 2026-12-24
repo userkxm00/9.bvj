@@ -59,11 +59,32 @@ def main() -> int:
         max_connection_attempts=2,
     )
 
+    followers = posts = None
+
+    # الخط الأول: واجهة الويب العامة (بلا تسجيل دخول) — تعتمد عليها عدة مستودعات
     try:
+        req = urllib.request.Request(
+            f"https://www.instagram.com/api/v1/users/web_profile_info/?username={HANDLE}",
+            headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36",
+                "X-IG-App-ID": "936619743392459",
+                "Accept": "*/*",
+            },
+        )
+        user = json.load(urllib.request.urlopen(req, timeout=25))["data"]["user"]
+        followers = int(user["follower_count"])
+        posts = int(user["edge_owner_to_timeline_media"]["count"])
+        print(" via web_profile_info ✓")
+    except Exception as e:  # noqa: BLE001
+        print(f" web_profile_info فشل ({type(e).__name__}) — نجرب instaloader")
+
+    # الخط الثاني: instaloader (المستخدم المفضّل)
+    if followers is None:
+      try:
         profile = instaloader.Profile.from_username(loader.context, HANDLE)
         followers = int(profile.follower_count)
         posts = int(profile.mediacount)
-    except Exception as e:  # noqa: BLE001 — الحجب الشائع: 429 / login required
+      except Exception as e:  # noqa: BLE001 — الحجب الشائع: 429 / login required
         print(f"WARN: جلب إنستغرام فشل ({type(e).__name__}: {e}) — تُبقي الأرقام القديمة")
         stats["ig"]["lastFetch"] = f"blocked: {type(e).__name__} · {datetime.date.today().isoformat()}"
         STATS_PATH.write_text(json.dumps(stats, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
