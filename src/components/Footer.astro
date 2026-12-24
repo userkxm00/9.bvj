@@ -1,0 +1,64 @@
+---
+import Monogram from './Monogram.astro';
+import Pattern from './Pattern.astro';
+import { dict, href, type Locale } from '../i18n';
+import site from '../data/site.json';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const d = dict(locale);
+
+const linkList = [
+  { label: 'Instagram', url: site.links.instagram },
+  { label: 'TikTok', url: site.links.tiktok },
+];
+---
+
+<footer class="relative overflow-hidden border-t border-gold/20 bg-surface">
+  <Pattern opacity={0.04} />
+  <div class="relative mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <!-- الآية — العنصر البصري الأخير -->
+    <div class="mb-10 text-center" data-reveal>
+      <p class="font-quran text-2xl leading-relaxed text-ivory/90 sm:text-3xl" dir="rtl">
+        ﴿ {site.verse} ﴾
+      </p>
+      <p class="mt-2 text-sm text-muted">{site.verseRef}</p>
+    </div>
+
+    <div
+      class="flex flex-col items-center justify-between gap-6 border-t border-gold/15 pt-8 sm:flex-row"
+    >
+      <div class="flex items-center gap-3">
+        <Monogram size={36} />
+        <div>
+          <p class="font-display text-base text-ivory">{site.name}</p>
+          <p class="smallcaps text-muted">{site.handle}</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-5" aria-label={d.footer.links}>
+        {
+          linkList.map((l) => (
+            <a
+              href={l.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="smallcaps text-muted transition-colors hover:text-gold"
+            >
+              {l.label}
+            </a>
+          ))
+        }
+        <a href={href(locale, '/hire')} class="smallcaps text-gold hover:text-goldsoft">
+          {d.nav.hire}
+        </a>
+      </nav>
+
+      <p class="text-xs text-muted">
+        © {new Date().getFullYear()} {site.handle} — {d.footer.rights} · {d.footer.made}
+      </p>
+    </div>
+  </div>
+</footer>

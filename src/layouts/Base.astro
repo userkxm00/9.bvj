@@ -1,0 +1,56 @@
+---
+import '@fontsource/reem-kufi/400.css';
+import '@fontsource/reem-kufi/600.css';
+import '@fontsource/reem-kufi/700.css';
+import '@fontsource/tajawal/400.css';
+import '@fontsource/tajawal/500.css';
+import '@fontsource/tajawal/700.css';
+import '@fontsource/amiri/400.css';
+import '@fontsource/amiri/700.css';
+import '../styles/global.css';
+import { dict, dir, type Locale } from '../i18n';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  locale: Locale;
+}
+const { title, description, locale } = Astro.props;
+const d = dict(locale);
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'http://localhost');
+const ogImage = new URL('/og.png', Astro.site ?? 'http://localhost').href;
+---
+
+<!doctype html>
+<html lang={locale} dir={dir(locale)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical.href} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#0a0a0c" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content={locale === 'ar' ? 'ar_DZ' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+  </head>
+  <body class="bg-ink text-ivory antialiased">
+    <Nav locale={locale} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+    <script>
+      import { initReveal, initCounters } from '../scripts/reveal';
+      initReveal();
+      initCounters();
+    </script>
+  </body>
+</html>

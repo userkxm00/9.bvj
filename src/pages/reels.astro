@@ -1,0 +1,98 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ReelCard, { type Reel } from '../components/ReelCard.astro';
+import { dict, type Locale, getLocale } from '../i18n';
+import reelsRaw from '../data/reels.json';
+
+const locale = getLocale(Astro.currentLocale);
+const d = dict(locale);
+const reels = reelsRaw as Reel[];
+
+const score = (r: Reel) => r.views ?? r.likes * 3;
+const newest = [...reels].sort((a, b) => +new Date(b.date) - +new Date(a.date));
+const top = [...reels].sort((a, b) => score(b) - score(a));
+// الترتيب الافتراضي: الأحدث أولاً
+const order = new Map(newest.map((r, i) => [r.sc, i]));
+---
+
+<Base
+  title={`المعرض — ${d.hero.name}`}
+  description="كل ريلزات سلسلة وحي في مكان واحد — مشاهدات وإعجابات وروابط مباشرة."
+  locale={locale}
+>
+  <section class="mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-6">
+    <SectionHeading index="٠٢" title={d.reels.title} sub={d.reels.sub} />
+
+    <!-- فلاتر — تحريرية، بلا أزرار مستديرة لامعة -->
+    <div class="mb-10 flex flex-wrap gap-3" data-reveal role="tablist">
+      {
+        [
+          { k: 'all', label: d.reels.all },
+          { k: 'top', label: d.reels.top },
+          { k: 'new', label: d.reels.newest },
+        ].map((f, i) => (
+          <button
+            type="button"
+            data-filter={f.k}
+            class:list={[
+              'smallcaps border px-5 py-2.5 transition-colors',
+              i === 0
+                ? 'border-gold bg-gold text-ink'
+                : 'border-gold/30 text-muted hover:border-gold/60 hover:text-ivory',
+            ]}
+          >
+            {f.label}
+          </button>
+        ))
+      }
+    </div>
+
+    <div id="reel-grid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        reels.map((reel) => (
+          <div
+            data-card
+            data-sc={reel.sc}
+            data-score={score(reel)}
+            data-date={+new Date(reel.date)}
+            data-order={order.get(reel.sc)}
+          >
+            <ReelCard reel={reel} locale={locale} index={order.get(reel.sc) ?? 0} />
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<script>
+  // فلاتر المعرض — منطق صغير بلا مكتبات
+  const grid = document.getElementById('reel-grid');
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-card]'));
+
+  const apply = (mode: string) => {
+    let list = [...cards];
+    if (mode === 'top') {
+      list.sort((a, b) => Number(b.dataset.score) - Number(a.dataset.score));
+    } else if (mode === 'new') {
+      list.sort((a, b) => Number(b.dataset.date) - Number(a.dataset.date));
+    } else {
+      list.sort((a, b) => Number(a.dataset.order) - Number(b.dataset.order));
+    }
+    list.forEach((c) => grid?.appendChild(c));
+  };
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      buttons.forEach((b) => {
+        b.classList.remove('border-gold', 'bg-gold', 'text-ink');
+        b.classList.add('border-gold/30', 'text-muted');
+      });
+      btn.classList.remove('border-gold/30', 'text-muted');
+      btn.classList.add('border-gold', 'bg-gold', 'text-ink');
+      apply(btn.dataset.filter ?? 'all');
+    });
+  });
+</script>

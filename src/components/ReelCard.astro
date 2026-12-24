@@ -1,0 +1,116 @@
+---
+import { n, type Locale } from '../i18n';
+import site from '../data/site.json';
+
+/**
+ * بطاقة ريلز — أسلوب مجلّة (Editorial)
+ * غلاف طباعي مصمم يدوياً (رقم + عنوان) — لا صور مكسورة، لا أزرار Play لامعة
+ * إذا أُضيف حقل cover في reels.json يظهر الصورة تلقائياً
+ */
+export interface Reel {
+  id: number | string;
+  sc: string;
+  ep: string;
+  title: string;
+  date: string;
+  likes: number;
+  views: number | null;
+  dur: string;
+  featured?: boolean;
+  crown?: boolean;
+  cover?: string;
+}
+
+interface Props {
+  reel: Reel;
+  locale: Locale;
+  index: number;
+}
+const { reel, locale, index } = Astro.props;
+const url = `${site.igReelBase}${reel.sc}/`;
+const numStr = n(index + 1, locale);
+const idx = locale === 'ar' ? numStr.padStart(2, '٠') : numStr.padStart(2, '0');
+const date = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+}).format(new Date(reel.date));
+const viewsLabel = reel.views != null ? n(reel.views, locale) : '—';
+---
+
+<article data-reveal class="group">
+  <a
+    href={url}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="block border border-gold/15 bg-surface transition-colors duration-300 hover:border-gold/50"
+  >
+    <!-- الغلاف الطباعي (أو الصورة إن وُجدت) -->
+    <div class="relative aspect-[4/5] overflow-hidden bg-surface2">
+      {
+        reel.cover ? (
+          <img
+            src={reel.cover}
+            alt={reel.title}
+            width="640"
+            height="800"
+            loading="lazy"
+            decoding="async"
+            class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          />
+        ) : (
+          <>
+            <!-- نقش خفيف خلف الغلاف -->
+            <svg class="absolute inset-0 h-full w-full opacity-[0.06]" aria-hidden="true">
+              <defs>
+                <pattern id={`rc-${reel.id}`} width="64" height="64" patternUnits="userSpaceOnUse">
+                  <g stroke="#c9a24b" fill="none" stroke-width="1">
+                    <rect x="12" y="12" width="40" height="40" />
+                    <rect x="12" y="12" width="40" height="40" transform="rotate(45 32 32)" />
+                  </g>
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill={`url(#rc-${reel.id})`} />
+            </svg>
+            <div class="absolute inset-0 flex flex-col justify-between p-5">
+              <div class="flex items-start justify-between">
+                <span class="font-display text-sm text-gold/80">{idx}</span>
+                {reel.crown && (
+                  <span class="smallcaps border border-gold/50 px-2 py-1 text-gold">★ 144K</span>
+                )}
+              </div>
+              <div>
+                <h3 class="font-display text-2xl leading-snug text-ivory">{reel.title}</h3>
+                <div class="mt-3 h-px w-12 bg-gold/50" />
+              </div>
+            </div>
+          </>
+        )
+      }
+    </div>
+
+    <!-- صفوف المعلومات — small-caps تحريرية -->
+    <div class="px-5 py-4">
+      <div class="flex items-center justify-between border-b border-gold/10 pb-3">
+        <span class="smallcaps text-muted">{date}</span>
+        <span class="smallcaps text-muted">{reel.dur}″</span>
+      </div>
+      <div class="flex items-center justify-between pt-3">
+        <span class="text-sm text-muted">
+          <span class="text-ivory">{viewsLabel}</span>
+          <span class="smallcaps ms-1.5">{locale === 'ar' ? 'مشاهدة' : 'views'}</span>
+        </span>
+        <span class="text-sm text-muted">
+          <span class="text-ivory">{n(reel.likes, locale)}</span>
+          <span class="smallcaps ms-1.5">{locale === 'ar' ? 'إعجاب' : 'likes'}</span>
+        </span>
+      </div>
+      <div class="mt-4 flex items-center justify-between">
+        <span class="smallcaps text-gold opacity-0 transition-opacity group-hover:opacity-100">
+          {locale === 'ar' ? 'شاهد على إنستغرام ↗' : 'Watch on Instagram ↗'}
+        </span>
+        <span class="font-display text-xs text-muted/70">@{site.handle}</span>
+      </div>
+    </div>
+  </a>
+</article>
