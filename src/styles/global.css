@@ -29,7 +29,10 @@
 }
 
 html {
+  color-scheme: light; /* الموقع فاتح دائماً — يمنع لوح المتصفح الداكن */
+  background-color: #f7f8f6; /* قيمة صريحة احتياطية */
   background-color: var(--color-paper);
+  color: #172b3a;
   color: var(--color-ink);
   font-family: var(--font-body);
   scroll-behavior: smooth;
