@@ -6,3 +6,6 @@ dist/
 !.env.example
 .DS_Store
 *.log
+
+# نسخ عرض مؤقتة (مكررة مع stories/out)
+stories-ready/
