@@ -148,7 +148,7 @@ const d = dict(locale);
                   ${l.source ? ` · ${escapeHtml(l.source)}` : ''}
                   ${l.budget ? ` · <span class="text-gold">${escapeHtml(l.budget)}</span>` : ''}
                 </p>
-                <p class="mt-1 smallcaps text-muted/70">${new Date(l.created_at).toLocaleString('ar-EG')}</p>
+                <p class="mt-1 smallcaps text-muted/70">${new Date(l.created_at).toLocaleString('ar-EG-u-nu-latn')}</p>
               </div>
               <select data-status class="border border-gold/30 bg-ink px-3 py-2 text-sm text-ivory outline-none focus:border-gold">
                 ${['new', 'reviewing', 'accepted', 'rejected']

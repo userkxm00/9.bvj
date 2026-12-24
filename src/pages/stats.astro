@@ -23,7 +23,7 @@ const best = [...reels]
   locale={locale}
 >
   <section class="mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-6">
-    <SectionHeading index="٠٦" title={d.stats.title} sub={d.stats.sub} />
+    <SectionHeading index="06" title={d.stats.title} sub={d.stats.sub} />
 
     <!-- أرقام كبرى -->
     <div class="grid grid-cols-2 gap-px border border-gold/15 bg-gold/10 lg:grid-cols-4" data-reveal>
@@ -65,7 +65,7 @@ const best = [...reels]
 
     <!-- أفضل الأعمال -->
     <div class="mt-16">
-      <SectionHeading index="٠٧" title={d.stats.best} />
+      <SectionHeading index="07" title={d.stats.best} />
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {best.map((reel, i) => <ReelCard reel={reel} locale={locale} index={i} />)}
       </div>
