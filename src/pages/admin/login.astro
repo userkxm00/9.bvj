@@ -1,0 +1,85 @@
+---
+import Base from '../../layouts/Base.astro';
+import Monogram from '../../components/Monogram.astro';
+import { dict, getLocale } from '../../i18n';
+import { supabaseReady } from '../../lib/supabase';
+
+const locale = getLocale(Astro.currentLocale);
+const d = dict(locale);
+---
+
+<Base title={d.admin.loginTitle} description={d.admin.loginTitle} locale={locale}>
+  <section class="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 pt-24 pb-20">
+    <div class="border border-gold/25 bg-surface p-8" data-reveal>
+      <div class="mb-8 text-center">
+        <Monogram size={48} class="mx-auto" />
+        <h1 class="mt-4 font-display text-2xl text-ivory">{d.admin.loginTitle}</h1>
+      </div>
+
+      {
+        !supabaseReady && (
+          <p class="border border-gold/30 p-4 text-center text-sm text-muted">
+            ⚙️ لم تُضبط متغيرات Supabase بعد — أضفها في .env ثم أعد البناء.
+          </p>
+        )
+      }
+
+      <form id="admin-login" class="space-y-5" data-ready={supabaseReady ? '1' : '0'}>
+        <label class="block">
+          <span class="smallcaps mb-2 block text-muted">{d.admin.email}</span>
+          <input
+            type="email"
+            name="email"
+            required
+            autocomplete="username"
+            class="w-full border border-gold/25 bg-ink px-4 py-3 text-ivory outline-none focus:border-gold"
+          />
+        </label>
+        <label class="block">
+          <span class="smallcaps mb-2 block text-muted">{d.admin.password}</span>
+          <input
+            type="password"
+            name="password"
+            required
+            autocomplete="current-password"
+            class="w-full border border-gold/25 bg-ink px-4 py-3 text-ivory outline-none focus:border-gold"
+          />
+        </label>
+        <button
+          type="submit"
+          class="w-full border border-gold bg-gold px-6 py-3.5 font-medium text-ink transition-colors hover:bg-goldsoft"
+        >
+          {d.admin.login}
+        </button>
+        <p id="login-status" class="text-center text-sm" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+  <script>
+    import { supabase } from '../../lib/supabase';
+
+    const form = document.getElementById('admin-login') as HTMLFormElement | null;
+    const status = document.getElementById('login-status');
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabase || form.dataset.ready !== '1') return;
+      const fd = new FormData(form);
+      status!.textContent = '…';
+      status!.className = 'text-center text-sm text-muted';
+      const { error } = await supabase.auth.signInWithPassword({
+        email: String(fd.get('email')),
+        password: String(fd.get('password')),
+      });
+      if (error) {
+        status!.textContent = error.message;
+        status!.className = 'text-center text-sm text-danger';
+      } else {
+        window.location.href = form.dataset.base ?? '/admin/';
+      }
+    });
+    // حفظ مسار اللوحة للعودة بعد الدخول
+    const f = document.getElementById('admin-login') as HTMLFormElement | null;
+    if (f) f.dataset.base = '/admin/';
+  </script>
+</Base>

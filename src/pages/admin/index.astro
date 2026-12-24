@@ -1,0 +1,135 @@
+---
+import Base from '../../layouts/Base.astro';
+import { dict, getLocale, href } from '../../i18n';
+import { supabaseReady } from '../../lib/supabase';
+
+const locale = getLocale(Astro.currentLocale);
+const d = dict(locale);
+---
+
+<Base title={d.admin.inbox} description={d.admin.inbox} locale={locale}>
+  <section class="mx-auto max-w-5xl px-4 pb-24 pt-28 sm:px-6">
+    <div class="mb-8 flex flex-wrap items-center justify-between gap-4" data-reveal>
+      <div>
+        <span class="smallcaps text-gold">Admin</span>
+        <h1 class="font-display text-3xl text-ivory">{d.admin.inbox}</h1>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href={href(locale, '/')} class="smallcaps text-muted hover:text-gold">← {d.nav.home}</a>
+        <button
+          id="admin-logout"
+          class="smallcaps border border-gold/40 px-4 py-2 text-gold transition-colors hover:bg-gold hover:text-ink"
+        >
+          {d.admin.logout}
+        </button>
+      </div>
+    </div>
+
+    <div
+      id="admin-panel"
+      class="hidden border border-gold/20 bg-surface"
+      data-ready={supabaseReady ? '1' : '0'}
+      data-empty={d.admin.empty}
+      data-err={d.hire.err}
+    >
+      <div id="leads-list" class="divide-y divide-gold/10"></div>
+    </div>
+
+    <p id="admin-gate" class="border border-gold/25 bg-surface p-8 text-center text-muted">
+      …
+    </p>
+  </section>
+
+  <script>
+    import { supabase } from '../../lib/supabase';
+
+    const panel = document.getElementById('admin-panel');
+    const gate = document.getElementById('admin-gate');
+    const list = document.getElementById('leads-list');
+    const logout = document.getElementById('admin-logout');
+
+    const LABELS: Record<string, string> = {
+      new: 'جديد',
+      reviewing: 'قيد المراجعة',
+      accepted: 'مقبول',
+      rejected: 'مرفوض',
+    };
+
+    async function boot() {
+      if (!supabase || panel?.dataset.ready !== '1') {
+        if (gate) gate.textContent = '⚙️ لم تُضبط متغيرات Supabase بعد.';
+        return;
+      }
+      const { data: session } = await supabase.auth.getSession();
+      if (!session.session) {
+        window.location.href = '/admin/login';
+        return;
+      }
+      gate?.classList.add('hidden');
+      panel?.classList.remove('hidden');
+
+      const { data: leads, error } = await supabase
+        .from('leads')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error || !leads || leads.length === 0) {
+        if (list) list.innerHTML = `<p class="p-8 text-center text-muted">${panel?.dataset.empty ?? ''}</p>`;
+        return;
+      }
+
+      if (list) {
+        list.innerHTML = leads
+          .map(
+            (l) => `
+          <article class="p-6" data-id="${l.id}">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="font-display text-lg text-ivory">${escapeHtml(l.name)}</h2>
+                <p class="mt-1 text-sm text-muted">
+                  ${escapeHtml(l.contact)}
+                  ${l.source ? ` · ${escapeHtml(l.source)}` : ''}
+                  ${l.budget ? ` · <span class="text-gold">${escapeHtml(l.budget)}</span>` : ''}
+                </p>
+                <p class="mt-1 smallcaps text-muted/70">${new Date(l.created_at).toLocaleString('ar-EG')}</p>
+              </div>
+              <select data-status class="border border-gold/30 bg-ink px-3 py-2 text-sm text-ivory outline-none focus:border-gold">
+                ${['new', 'reviewing', 'accepted', 'rejected']
+                  .map(
+                    (s) =>
+                      `<option value="${s}" ${l.status === s ? 'selected' : ''}>${LABELS[s]}</option>`
+                  )
+                  .join('')}
+              </select>
+            </div>
+            <p class="mt-4 border-s-2 border-gold/40 ps-4 text-sm leading-relaxed text-ivory/85">${escapeHtml(l.message)}</p>
+          </article>`
+          )
+          .join('');
+
+        list.querySelectorAll<HTMLSelectElement>('select[data-status]').forEach((sel) => {
+          sel.addEventListener('change', async () => {
+            const id = sel.closest('article')?.getAttribute('data-id');
+            if (!supabase || !id) return;
+            await supabase.from('leads').update({ status: sel.value }).eq('id', id);
+          });
+        });
+      }
+    }
+
+    function escapeHtml(s: string) {
+      return String(s)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;');
+    }
+
+    logout?.addEventListener('click', async () => {
+      await supabase?.auth.signOut();
+      window.location.href = '/admin/login';
+    });
+
+    boot();
+  </script>
+</Base>

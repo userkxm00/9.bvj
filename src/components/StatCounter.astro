@@ -1,0 +1,24 @@
+---
+import { n, type Locale } from '../i18n';
+
+/** عدّاد رقمي — القيمة النهائية مكتوبة في HTML (تعمل بلا JS) وتحسب عند الظهور */
+interface Props {
+  value: number;
+  label: string;
+  locale?: Locale;
+  format?: boolean;
+}
+const { value, label, locale = 'ar', format = true } = Astro.props;
+const initial = format ? n(value, locale) : String(value);
+---
+
+<div class="stat" data-reveal>
+  <div
+    class="font-display text-4xl leading-none text-gold sm:text-5xl"
+    data-count={value}
+    data-raw={!format}
+  >
+    {initial}
+  </div>
+  <div class="smallcaps mt-3 text-muted">{label}</div>
+</div>

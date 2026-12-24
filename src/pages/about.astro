@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import Monogram from '../components/Monogram.astro';
+import { dict, type Locale, getLocale } from '../i18n';
+import stats from '../data/stats.json';
+
+const locale = getLocale(Astro.currentLocale);
+const d = dict(locale);
+---
+
+<Base title={`${d.about.title} — ${d.hero.name}`} description={d.about.p1} locale={locale}>
+  <section class="mx-auto max-w-4xl px-4 pb-24 pt-28 sm:px-6">
+    <SectionHeading index="٠٤" title={d.about.title} sub={d.about.sub} />
+
+    <div class="grid gap-12 md:grid-cols-12">
+      <!-- نص القصة -->
+      <div class="md:col-span-7" data-reveal>
+        <p class="font-quran text-2xl leading-loose text-ivory/90">﴿ {d.about.p1} ﴾</p>
+        <div class="my-6 h-px w-16 bg-gold/40"></div>
+        <p class="leading-loose text-muted">{d.about.p2}</p>
+        <p class="mt-4 leading-loose text-muted">{d.about.p3}</p>
+      </div>
+
+      <!-- المونوجرام -->
+      <div class="flex items-start justify-center md:col-span-5" data-reveal>
+        <Monogram size={200} />
+      </div>
+    </div>
+
+    <!-- المحطات — خط زمني تحريري -->
+    <div class="mt-16" data-reveal>
+      <div class="mb-6 flex items-center gap-3">
+        <span class="font-display text-sm text-gold">٠٥</span>
+        <span class="h-px w-10 bg-gold/40"></span>
+        <h2 class="font-display text-2xl text-ivory">{d.about.milestones}</h2>
+      </div>
+      <ol class="border-s border-gold/25 ps-6">
+        {
+          stats.milestones.map((m) => (
+            <li class="relative pb-8 last:pb-0">
+              <span
+                class="absolute -start-[31px] top-1.5 h-2.5 w-2.5 rounded-full border border-gold bg-ink"
+                aria-hidden="true"
+              />
+              <p class="font-display text-lg text-ivory">{m.label}</p>
+              <p class="smallcaps mt-1 text-muted">{m.date}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+</Base>
