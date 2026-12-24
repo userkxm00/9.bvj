@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "30 5 * * *" # كل يوم 05:30 UTC ≈ 06:30 بتوقيت الجزائر
   workflow_dispatch: # تشغيل يدوي من تبويب Actions
+  push: # تشغيل فوري عند تعديل سكربت الجلب أو الووركفلو نفسه
+    branches: [main]
+    paths:
+      - "scripts/fetch_stats.py"
+      - ".github/workflows/update-stats.yml"
 
 permissions:
   contents: write
