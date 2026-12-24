@@ -65,8 +65,11 @@ def main() -> int:
         posts = int(profile.mediacount)
     except Exception as e:  # noqa: BLE001 — الحجب الشائع: 429 / login required
         print(f"WARN: جلب إنستغرام فشل ({type(e).__name__}: {e}) — تُبقي الأرقام القديمة")
+        stats["ig"]["lastFetch"] = f"blocked: {type(e).__name__} · {datetime.date.today().isoformat()}"
+        STATS_PATH.write_text(json.dumps(stats, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         return 0  # نجاح حتى لا يُوقف الووركفلو
 
+    stats["ig"]["lastFetch"] = f"ok: {followers} · {datetime.date.today().isoformat()}"
     old_followers = stats["ig"]["followers"]
     stats["ig"]["followers"] = followers
     stats["ig"]["posts"] = posts
