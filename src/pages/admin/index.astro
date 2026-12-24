@@ -43,6 +43,8 @@ const d = dict(locale);
   <script>
     import { supabase } from '../../lib/supabase';
 
+    const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+
     const panel = document.getElementById('admin-panel');
     const gate = document.getElementById('admin-gate');
     const list = document.getElementById('leads-list');
@@ -62,7 +64,7 @@ const d = dict(locale);
       }
       const { data: session } = await supabase.auth.getSession();
       if (!session.session) {
-        window.location.href = '/admin/login';
+        window.location.href = `${BASE}/admin/login`;
         return;
       }
       gate?.classList.add('hidden');
@@ -127,7 +129,7 @@ const d = dict(locale);
 
     logout?.addEventListener('click', async () => {
       await supabase?.auth.signOut();
-      window.location.href = '/admin/login';
+      window.location.href = `${BASE}/admin/login`;
     });
 
     boot();

@@ -9,8 +9,10 @@ interface Props {
 const { locale } = Astro.props;
 const d = dict(locale);
 const other = otherLocale(locale);
-const path = Astro.url.pathname;
-// مسار الصفحة الحالي بدون بادئة اللغة (لتغيير اللغة بنفس الصفحة)
+    const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+const rawPath = Astro.url.pathname;
+// قصّ بادئة الموقع (base) ثم بادئة اللغة — ليبقى الرابط الحالي عند تبديل اللغة
+const path = rawPath.startsWith(BASE) ? rawPath.slice(BASE.length) || '/' : rawPath;
 const base = path.startsWith('/en') ? path.slice(3) || '/' : path;
 
 const links = [

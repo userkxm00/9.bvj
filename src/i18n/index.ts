@@ -21,9 +21,14 @@ export function otherLocale(locale: Locale): Locale {
   return locale === 'ar' ? 'en' : 'ar';
 }
 
+/** بادئة المسار (base في astro.config) — '/9.bvj' أو '' عند دومين مخصص */
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+
 export function href(locale: Locale, path: string): string {
   const clean = path === '/' ? '' : path.replace(/^\//, '');
-  return locale === 'ar' ? `/${clean}` : `/en/${clean}`;
+  const ar = clean ? `/${clean}` : '/';
+  const localized = locale === 'ar' ? ar : clean ? `/en/${clean}` : '/en/';
+  return `${BASE}${localized}`;
 }
 
 /** تنسيق الأرقام حسب اللغة (عربية-هندية للعربية) */

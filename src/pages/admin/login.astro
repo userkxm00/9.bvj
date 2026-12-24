@@ -75,11 +75,9 @@ const d = dict(locale);
         status!.textContent = error.message;
         status!.className = 'text-center text-sm text-danger';
       } else {
-        window.location.href = form.dataset.base ?? '/admin/';
+        const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+        window.location.href = `${BASE}/admin/`;
       }
     });
-    // حفظ مسار اللوحة للعودة بعد الدخول
-    const f = document.getElementById('admin-login') as HTMLFormElement | null;
-    if (f) f.dataset.base = '/admin/';
   </script>
 </Base>

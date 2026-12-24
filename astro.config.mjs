@@ -4,8 +4,9 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  // TODO: ضع الدومين النهائي هنا عند شرائه (docs/ARCHITECTURE.md §9)
+  // TODO: عند شراء دومين: site = الدومين + base = '/' (أزل '/9.bvj')
   site: 'https://userkxm00.github.io',
+  base: '/9.bvj', // استضافة مشروع GitHub Pages: userkxm00.github.io/9.bvj/
   i18n: {
     defaultLocale: 'ar',
     locales: ['ar', 'en'],
