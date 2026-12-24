@@ -108,10 +108,15 @@ function cta(text, t) {
   const lineLen = 120;
   const x1r = CX + half + gapIn;
   const x1l = CX - half - gapIn;
+  // خطوط زخرفية فقط إذا اتسع داخل الإطار (بلا قصّ)
+  const fits = x1l - lineLen >= 60;
+  const lines = fits
+    ? `<line x1="${x1l - lineLen}" y1="${y - 12}" x2="${x1l}" y2="${y - 12}" stroke="${t.gold}" stroke-width="1.5" opacity="0.7"/>
+    <line x1="${x1r}" y1="${y - 12}" x2="${x1r + lineLen}" y2="${y - 12}" stroke="${t.gold}" stroke-width="1.5" opacity="0.7"/>`
+    : '';
   return `
   <g>
-    <line x1="${x1l - lineLen}" y1="${y - 12}" x2="${x1l}" y2="${y - 12}" stroke="${t.gold}" stroke-width="1.5" opacity="0.7"/>
-    <line x1="${x1r}" y1="${y - 12}" x2="${x1r + lineLen}" y2="${y - 12}" stroke="${t.gold}" stroke-width="1.5" opacity="0.7"/>
+    ${lines}
     <text x="${CX}" y="${y}" text-anchor="middle" direction="rtl"
       font-family="Tajawal" font-weight="bold" font-size="38" fill="${t.gold}">${esc(text)}</text>
   </g>`;
@@ -220,6 +225,28 @@ function optionsBlock(story, t) {
 // ── بناء SVG لقصة واحدة ──────────────────────────────────────
 function buildSVG(story) {
   const t = THEMES[story.theme] ?? THEMES.dark;
+
+  // قالب كشف الإجابة — يُرسل بعد يوم من السؤال (يرجّع الجمهور)
+  if (story.type === 'answer') {
+    const joined = [...story.question, story.answer ?? ''].join('');
+    const fam = joined.includes('﴿') ? 'Amiri' : 'Tajawal';
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <rect width="${W}" height="${H}" fill="${t.bg}"/>
+  <g opacity="${t.watermark}" transform="translate(${CX},1010)">
+    <rect x="-550" y="-550" width="1100" height="1100" fill="none" stroke="${t.gold}" stroke-width="4" transform="rotate(45)"/>
+  </g>
+  ${chip(story.label, t)}
+  ${questionLines(story.question, t, { size: 46, y: 570, gap: 68, weight: 'bold', fill: t.muted, family: fam })}
+  <g>
+    <circle cx="${CX}" cy="820" r="66" fill="none" stroke="${t.gold}" stroke-width="3"/>
+    ${checkIcon(CX, 820, t.gold, 2.6)}
+  </g>
+  ${questionLines([story.answer ?? ''], t, { size: 78, y: 1060, gap: 100, weight: 800, fill: t.goldSoft, family: fam })}
+  ${cta(story.cta, t)}
+  ${footer(t)}
+</svg>`;
+  }
+
   const isAyah = story.type === 'complete';
 
   const qSize = story.type === 'prompt' ? 86 : isAyah ? 84 : 78;
