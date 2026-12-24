@@ -1,50 +1,90 @@
 ---
 import Base from '../layouts/Base.astro';
 import SectionHeading from '../components/SectionHeading.astro';
-import { dict, n, type Locale, getLocale } from '../i18n';
+import ReelCard, { type Reel } from '../components/ReelCard.astro';
+import { dict, href, n, type Locale, getLocale } from '../i18n';
 import site from '../data/site.json';
 import episodes from '../data/episodes.json';
+import reelsRaw from '../data/reels.json';
 
 const locale = getLocale(Astro.currentLocale);
 const d = dict(locale);
+const reels = reelsRaw as Reel[];
+
+// الهايبريد: كل حلقة وريلزاتها (ربط تلقائي حسب رقم الحلقة)
+const withReels = episodes.map((ep) => ({
+  ...ep,
+  myReels: reels.filter((r) => r.ep === ep.num),
+}));
 ---
 
-<Base
-  title={`${d.episodes.title} — ${d.hero.name}`}
-  description={d.episodes.sub}
-  locale={locale}
->
-  <section class="mx-auto max-w-4xl px-4 pb-24 pt-28 sm:px-6">
-    <SectionHeading index="٠٣" title={d.episodes.title} sub={d.episodes.sub} />
+<Base title={`${d.episodes.title} — ${d.hero.name}`} description={d.episodes.sub} locale={locale}>
+  <section class="mx-auto max-w-5xl px-4 pb-24 pt-28 sm:px-6">
+    <SectionHeading index="03" title={d.episodes.title} sub={d.episodes.sub} />
 
-    <!-- قائمة تحريرية — صفوف بدل بطاقات -->
+    <!-- زر البلايリスト الكامل — يظهر تلقائياً عند ضبط رابطه من الأدمن -->
+    <div class="mb-8 hidden" id="playlist-bar" data-reveal>
+      <a
+        id="playlist-link"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex items-center justify-between border border-gold/40 bg-surface px-6 py-4 transition-colors hover:border-gold"
+      >
+        <span class="font-display text-lg text-ivory">📚 {locale === 'ar' ? 'البلايリスト الكامل — سلسلة وحي' : 'Full playlist — Wahi series'}</span>
+        <span class="smallcaps text-gold">YouTube ↗</span>
+      </a>
+    </div>
+
     <ol class="border-t border-gold/15">
       {
-        episodes.map((ep, i) => (
-          <li data-reveal class="group border-b border-gold/15">
-            <a
-              href={`${site.igReelBase}${ep.sc}/`}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="flex items-center gap-5 py-6 transition-colors hover:bg-surface/60 sm:gap-8"
-            >
-              <span class="font-display w-14 shrink-0 text-2xl text-gold/70 transition-colors group-hover:text-gold sm:w-20 sm:text-3xl">
-                {locale === 'ar' ? n(i + 1, locale).padStart(2, '٠') : String(i + 1).padStart(2, '0')}
+        withReels.map((ep, i) => (
+          <li id={`ep-${ep.num}`} class="group border-b border-gold/15 scroll-mt-24" data-ep-row={ep.num}>
+            <div class="flex items-center gap-4 py-5 sm:gap-6">
+              <span class="font-display w-12 shrink-0 text-xl text-gold/70 transition-colors group-hover:text-gold sm:w-16 sm:text-2xl">
+                {String(i + 1).padStart(2, '0')}
               </span>
-              <span class="flex-1">
-                <span class="font-display block text-xl text-ivory sm:text-2xl">{ep.title}</span>
-                <span class="mt-1 block text-sm text-muted">
-                  {ep.hasReel ? d.episodes.watch : d.episodes.soon}
-                  {ep.crown && <span class="ms-2 text-gold">★ 144K</span>}
-                </span>
-              </span>
-              <span
-                class="smallcaps hidden text-muted transition-colors group-hover:text-gold sm:block"
-                aria-hidden="true"
+
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="font-display text-xl text-ivory sm:text-2xl">{ep.title}</h2>
+                  <span
+                    data-ep-badge
+                    class="smallcaps hidden border border-gold/50 px-2 py-0.5 text-gold"
+                  />
+                </div>
+                <p class="mt-1 text-sm text-muted" data-ep-status>
+                  {ep.myReels.length > 0
+                    ? `${d.episodes.watch} · ${ep.myReels.length} ${locale === 'ar' ? 'ريلز مرتبط' : 'linked reels'}`
+                    : d.episodes.soon}
+                </p>
+              </div>
+
+              <a
+                data-ep-link
+                href={ep.hasReel ? `${site.igReelBase}${ep.sc}/` : '#'}
+                target={ep.hasReel ? '_blank' : undefined}
+                rel={ep.hasReel ? 'noopener noreferrer' : undefined}
+                class:list={[
+                  'smallcaps shrink-0 border px-4 py-2.5 transition-colors',
+                  ep.hasReel
+                    ? 'border-gold/40 text-gold hover:bg-gold hover:text-ink'
+                    : 'pointer-events-none border-gold/15 text-muted/50',
+                ]}
+                data-ig-href={ep.hasReel ? `${site.igReelBase}${ep.sc}/` : ''}
               >
-                ↗
-              </span>
-            </a>
+                {ep.hasReel ? '↗' : '—'}
+              </a>
+            </div>
+
+            {/* ريلزات هذه الحلقة — تظهر تحتها */}
+            {ep.myReels.length > 0 && (
+              <div class="grid gap-4 pb-8 ps-12 sm:ps-16 sm:grid-cols-2 lg:grid-cols-3">
+                {ep.myReels.map((reel, j) => (
+                  <ReelCard reel={reel} locale={locale} index={j} />
+                ))}
+              </div>
+            )}
           </li>
         ))
       }
@@ -54,4 +94,46 @@ const d = dict(locale);
       {d.episodes.note}
     </p>
   </section>
+
+  <!-- تحديث الروابط من الأدمن (يوتيوب/بلايelist) — بيانات حية من Supabase -->
+  <script>
+    import { supabase } from '../lib/supabase';
+
+    async function applyEpisodeLinks() {
+      if (!supabase) return;
+      const { data } = await supabase.from('episodes').select('num, youtube, type');
+      if (!data) return;
+      for (const row of data) {
+        if (row.num === 'playlist') {
+          if (row.youtube) {
+            const bar = document.getElementById('playlist-bar');
+            const link = document.getElementById('playlist-link') as HTMLAnchorElement | null;
+            if (bar && link) {
+              link.href = row.youtube;
+              bar.classList.remove('hidden');
+            }
+          }
+          continue;
+        }
+        if (!row.youtube) continue;
+        const el = document.querySelector(`[data-ep-row="${CSS.escape(row.num)}"]`);
+        if (!el) continue;
+        const a = el.querySelector<HTMLAnchorElement>('[data-ep-link]');
+        const badge = el.querySelector<HTMLElement>('[data-ep-badge]');
+        if (a) {
+          a.href = row.youtube;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.classList.remove('pointer-events-none', 'border-gold/15', 'text-muted/50');
+          a.classList.add('border-gold/40', 'text-gold');
+          a.textContent = 'YouTube ↗';
+        }
+        if (badge) {
+          badge.textContent = row.type === 'playlist' ? '📚 بلاي ليست' : '🎬 حلقة';
+          badge.classList.remove('hidden');
+        }
+      }
+    }
+    applyEpisodeLinks();
+  </script>
 </Base>

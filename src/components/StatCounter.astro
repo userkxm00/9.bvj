@@ -7,8 +7,10 @@ interface Props {
   label: string;
   locale?: Locale;
   format?: boolean;
+  /** مفتاح حي من Supabase — يُحدَّث من الأدمن فوراً */
+  live?: string;
 }
-const { value, label, locale = 'ar', format = true } = Astro.props;
+const { value, label, locale = 'ar', format = true, live } = Astro.props;
 const initial = format ? n(value, locale) : String(value);
 ---
 
@@ -16,6 +18,7 @@ const initial = format ? n(value, locale) : String(value);
   <div
     class="font-display text-4xl leading-none text-gold sm:text-5xl"
     data-count={value}
+    data-live={live}
     data-raw={!format}
   >
     {initial}

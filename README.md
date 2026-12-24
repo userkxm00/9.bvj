@@ -49,3 +49,11 @@ public/        favicon · manifest
 - **الشركاء:** ترتيل والشيخ أحمد نفيس **لا يُذكران** في الموقع (شركاء لفترة الحملة فقط).
 - **الخطوط:** محلية عبر @fontsource — لا CDN خارجي.
 - **البيانات:** عدّل `src/data/*.json` وارفع — لا قاعدة بيانات للمحتوى الثابت.
+
+## 🔄 تحديث أرقام إنستغرام تلقائياً
+
+- **الأداة:** [instaloader](https://github.com/instaloader/instaloader) (مفتوح المصدر، 14k+ ★، MIT)
+- **التشغيل:** GitHub Actions يومياً 06:30 (DZ) → يجلب المتابعين → يحدّث `src/data/stats.json` → يرفع → الموقع يُعاد بناؤه تلقائياً
+- **التشغيل اليدوي:** تبويب Actions → "Update IG stats" → Run workflow
+- عند حجب إنستغرام: تُبقى الأرقام القديمة (لا فشل)
+- اختياري: أضف `vars.SUPABASE_URL` + `secrets.SUPABASE_SERVICE_ROLE_KEY` لتحديث الأرقام الحية أيضاً

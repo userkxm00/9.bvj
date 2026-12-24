@@ -26,7 +26,7 @@ export function href(locale: Locale, path: string): string {
   return locale === 'ar' ? `/${clean}` : `/en/${clean}`;
 }
 
-/** تنسيق الأرقام حسب اللغة (عربية-هندية للعربية) */
-export function n(value: number, locale: Locale): string {
-  return new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-US').format(value);
+/** تنسيق الأرقام — أرقام لاتينية عادية (0-9) كما يفضّل الجمهور الجزائري */
+export function n(value: number, _locale: Locale): string {
+  return new Intl.NumberFormat('en-US').format(value);
 }

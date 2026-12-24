@@ -1,8 +1,57 @@
 [
-  { "num": "١١", "title": "وحي ١١", "sc": "DhTf6IaIWMG", "hasReel": true },
-  { "num": "٢٥", "title": "وحي ٢٥", "sc": "DhONEgSNVb2", "hasReel": true },
-  { "num": "٢٦", "title": "وحي ٢٦", "sc": "DhNV7XCNXK1", "hasReel": true },
-  { "num": "٢٧", "title": "وحي ٢٧", "sc": "DhQZVu0oXHx", "hasReel": true },
-  { "num": "٢٨", "title": "وحي ٢٨", "sc": "DhQ3cRKIp_y", "hasReel": true },
-  { "num": "ملك", "title": "سورة الملك", "sc": "DhLpzwAo5lr", "hasReel": true, "crown": true }
+  {
+    "num": "11",
+    "title": "وحي 11",
+    "sc": "DhTf6IaIWMG",
+    "hasReel": true,
+    "slug": "ep-11",
+    "type": "episode",
+    "youtube": ""
+  },
+  {
+    "num": "25",
+    "title": "وحي 25",
+    "sc": "DhONEgSNVb2",
+    "hasReel": true,
+    "slug": "ep-25",
+    "type": "episode",
+    "youtube": ""
+  },
+  {
+    "num": "26",
+    "title": "وحي 26",
+    "sc": "DhNV7XCNXK1",
+    "hasReel": true,
+    "slug": "ep-26",
+    "type": "episode",
+    "youtube": ""
+  },
+  {
+    "num": "27",
+    "title": "وحي 27",
+    "sc": "DhQZVu0oXHx",
+    "hasReel": true,
+    "slug": "ep-27",
+    "type": "episode",
+    "youtube": ""
+  },
+  {
+    "num": "28",
+    "title": "وحي 28",
+    "sc": "DhQ3cRKIp_y",
+    "hasReel": true,
+    "slug": "ep-28",
+    "type": "episode",
+    "youtube": ""
+  },
+  {
+    "num": "ملك",
+    "title": "سورة الملك",
+    "sc": "DhLpzwAo5lr",
+    "hasReel": true,
+    "crown": true,
+    "slug": "ep-ملك",
+    "type": "episode",
+    "youtube": ""
+  }
 ]

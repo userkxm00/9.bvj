@@ -69,7 +69,7 @@ function monogram(cx, cy, size, color, opacity = 1) {
     <rect x="${-h}" y="${-h}" width="${size}" height="${size}" fill="none" stroke="${color}" stroke-width="${Math.max(2, size / 18)}"/>
     <rect x="${-h}" y="${-h}" width="${size}" height="${size}" fill="none" stroke="${color}" stroke-width="${Math.max(2, size / 18)}" transform="rotate(45)"/>
     <text x="0" y="${size * 0.06}" text-anchor="middle" dominant-baseline="central"
-      font-family="Tajawal" font-weight="800" font-size="${size * 0.62}" fill="${color}">٩</text>
+      font-family="Tajawal" font-weight="800" font-size="${size * 0.62}" fill="${color}">9</text>
   </g>`;
 }
 

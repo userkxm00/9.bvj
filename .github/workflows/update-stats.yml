@@ -1,0 +1,42 @@
+# تحديث أرقام إنستغرام يومياً — instaloader (مفتوح المصدر)
+# يجلب المتابعين والمنشورات → يحدّث stats.json → يرفع → الموقع يُعاد بناؤه تلقائياً
+name: Update IG stats
+
+on:
+  schedule:
+    - cron: "30 5 * * *" # كل يوم 05:30 UTC ≈ 06:30 بتوقيت الجزائر
+  workflow_dispatch: # تشغيل يدوي من تبويب Actions
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install instaloader
+        run: pip install instaloader
+
+      - name: Fetch follower counts
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python scripts/fetch_stats.py
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/stats.json
+          if git diff --cached --quiet; then
+            echo "لا تغيير في الأرقام"
+          else
+            git commit -m "chore(stats): auto-update IG numbers"
+            git push
+          fi

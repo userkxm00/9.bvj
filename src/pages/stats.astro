@@ -10,8 +10,10 @@ import reelsRaw from '../data/reels.json';
 const locale = getLocale(Astro.currentLocale);
 const d = dict(locale);
 const reels = reelsRaw as Reel[];
+// أفضل الأعمال — مشاهدات حقيقية فقط
 const best = [...reels]
-  .sort((a, b) => (b.views ?? b.likes * 3) - (a.views ?? a.likes * 3))
+  .filter((r) => r.views != null)
+  .sort((a, b) => (b.views ?? 0) - (a.views ?? 0))
   .slice(0, 3);
 ---
 
@@ -21,19 +23,19 @@ const best = [...reels]
   locale={locale}
 >
   <section class="mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-6">
-    <SectionHeading index="٠٦" title={d.stats.title} sub={d.stats.sub} />
+    <SectionHeading index="06" title={d.stats.title} sub={d.stats.sub} />
 
     <!-- أرقام كبرى -->
     <div class="grid grid-cols-2 gap-px border border-gold/15 bg-gold/10 lg:grid-cols-4" data-reveal>
       {
         [
-          { v: stats.ig.followers, l: d.stats.ig },
-          { v: stats.tt.followers, l: d.stats.tt },
-          { v: stats.reach, l: d.stats.reach },
-          { v: stats.topViews, l: d.stats.topViews },
+          { v: stats.ig.followers, l: d.stats.ig, k: 'igFollowers' },
+          { v: stats.tt.followers, l: d.stats.tt, k: 'ttFollowers' },
+          { v: stats.reach, l: d.stats.reach, k: 'reach' },
+          { v: stats.topViews, l: d.stats.topViews, k: 'topViews' },
         ].map((s) => (
           <div class="bg-surface p-6 text-center sm:p-8">
-            <StatCounter value={s.v} label={s.l} locale={locale} />
+            <StatCounter value={s.v} label={s.l} locale={locale} live={s.k} />
           </div>
         ))
       }
@@ -45,7 +47,9 @@ const best = [...reels]
         stats.platforms.map((p) => (
           <div class="border border-gold/15 bg-surface p-6">
             <p class="smallcaps text-gold">{p.name}</p>
-            <p class="mt-2 font-display text-2xl text-ivory">{n(p.value, locale)}</p>
+            <p class="mt-2 font-display text-2xl text-ivory">
+              <span data-live={p.name === 'Instagram' ? 'igFollowers' : 'ttFollowers'}>{n(p.value, locale)}</span>
+            </p>
             <p class="text-sm text-muted">
               {p.unit} · {p.handle}
             </p>
@@ -61,7 +65,7 @@ const best = [...reels]
 
     <!-- أفضل الأعمال -->
     <div class="mt-16">
-      <SectionHeading index="٠٧" title={d.stats.best} />
+      <SectionHeading index="07" title={d.stats.best} />
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {best.map((reel, i) => <ReelCard reel={reel} locale={locale} index={i} />)}
       </div>
@@ -75,7 +79,7 @@ const best = [...reels]
       <div>
         <h2 class="font-display text-2xl text-ivory">{d.stats.contact}</h2>
         <p class="mt-1 text-sm text-muted">
-          {d.stats.updated}: {n(Number(stats.updated.slice(0, 4)), locale)}/{stats.updated.slice(5, 7)}/{stats.updated.slice(8, 10)}
+          {d.stats.updated}: <span data-live="updated">{stats.updated}</span>
         </p>
       </div>
       <a
@@ -86,4 +90,8 @@ const best = [...reels]
       </a>
     </div>
   </section>
+  <script>
+    import { applyLiveStats } from '../lib/liveStats';
+    applyLiveStats();
+  </script>
 </Base>

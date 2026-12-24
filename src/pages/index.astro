@@ -13,13 +13,17 @@ import reelsRaw from '../data/reels.json';
 const locale = getLocale(Astro.currentLocale);
 const d = dict(locale);
 const reels = reelsRaw as Reel[];
-const featured = reels.filter((r) => r.featured || r.crown).slice(0, 3);
+// الأكثر مشاهدة — بالمشاهدات الحقيقية فقط (لا تقديرات ولا وهم)
+const featured = reels
+  .filter((r) => r.views != null)
+  .sort((a, b) => (b.views ?? 0) - (a.views ?? 0))
+  .slice(0, 3);
 
 const counters = [
-  { value: stats.ig.followers, label: d.home.c1 },
-  { value: stats.reach, label: d.home.c2 },
-  { value: stats.topViews, label: d.home.c3 },
-  { value: stats.ig.posts, label: d.home.c4 },
+  { value: stats.ig.followers, label: d.home.c1, live: 'igFollowers' },
+  { value: stats.reach, label: d.home.c2, live: 'reach' },
+  { value: stats.topViews, label: d.home.c3, live: 'topViews' },
+  { value: stats.ig.posts, label: d.home.c4, live: 'posts' },
 ];
 ---
 
@@ -109,7 +113,7 @@ const counters = [
               i === 3 ? 'lg:border-s lg:border-gold/10' : '',
             ]}
           >
-            <StatCounter value={c.value} label={c.label} locale={locale} />
+            <StatCounter value={c.value} label={c.label} locale={locale} live={c.live} />
           </div>
         ))
       }
@@ -118,7 +122,7 @@ const counters = [
 
   <!-- ═══════════ الأكثر مشاهدة ═══════════ -->
   <section class="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-    <SectionHeading index="٠١" title={d.home.featuredTitle} sub={d.home.featuredSub} />
+    <SectionHeading index="01" title={d.home.featuredTitle} sub={d.home.featuredSub} />
     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {featured.map((reel, i) => <ReelCard reel={reel} locale={locale} index={i} />)}
     </div>
@@ -147,4 +151,8 @@ const counters = [
       </a>
     </div>
   </section>
+  <script>
+    import { applyLiveStats } from '../lib/liveStats';
+    applyLiveStats();
+  </script>
 </Base>

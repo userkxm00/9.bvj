@@ -1,5 +1,13 @@
 {
-  "nav": { "home": "Home", "reels": "Reels", "episodes": "Episodes", "about": "About", "stats": "Stats", "hire": "Hire Me", "admin": "Admin" },
+  "nav": {
+    "home": "Home",
+    "reels": "Reels",
+    "episodes": "Episodes",
+    "about": "About",
+    "stats": "Stats",
+    "hire": "Hire Me",
+    "admin": "Admin"
+  },
   "hero": {
     "kicker": "Official page",
     "name": "KAREEM",
@@ -11,7 +19,7 @@
   },
   "home": {
     "featuredTitle": "Most watched",
-    "featuredSub": "Three clips that left the test batch and reached people's hearts",
+    "featuredSub": "Top watched — real Instagram view counts",
     "statsTitle": "Numbers that speak",
     "statsSub": "From zero to tens of thousands — by God's will, then by you",
     "ctaTitle": "Ready to work together?",
@@ -22,13 +30,83 @@
     "c3": "Top views",
     "c4": "Posts"
   },
-  "meta": { "home": "KAREEM | 9.bvj — Clips from the Wahi series" },
-  "reels": { "title": "Gallery", "sub": "All the reels in one place", "all": "All", "top": "Top", "newest": "Newest", "watch": "Watch on Instagram", "views": "views", "likes": "likes", "empty": "N/A" },
-  "episodes": { "title": "Wahi Episodes", "sub": "The Wahi series — recitation & reflection", "soon": "Full text coming soon", "watch": "Watch episode", "note": "Full text for every episode — coming soon, God willing. Follow new episodes on Instagram." },
-  "about": { "title": "About", "sub": "The story, briefly", "p1": "I'm Kareem, from Tlemcen — I gather the finest moments from the Wahi series: a recitation you hear, a verse you remember.", "p2": "The journey began at ten thousand followers; today we pass forty-eight thousand — by God's will. Every number is a story of a follower returning to their Lord.", "p3": "I believe faith-based content deserves the finest presentation: a clean voice, a pure picture, words that stay.", "milestones": "Milestones" },
-  "stats": { "title": "My Numbers", "sub": "For brands & advertisers — channel file", "ig": "Instagram", "tt": "TikTok", "reach": "Total reach", "topViews": "Top views", "topLikes": "Top likes", "er": "Engagement rate", "erNote": "Real engagement rate", "updated": "Last updated", "best": "Best work", "contact": "Business contact" },
-  "hire": { "title": "Request Clipping", "sub": "Send your brief — it lands in my dashboard instantly", "name": "Name / company", "contact": "Email or WhatsApp", "source": "How did you find me?", "budget": "Estimated budget", "message": "Brief details", "submit": "Send request", "sending": "Sending...", "ok": "Request received ✅ — I'll review and reply soon.", "err": "Couldn't send — try again or DM me on Instagram.", "note": "Faith-based content only (recitations, Wahi, education, ethics)." },
-  "admin": { "loginTitle": "Admin", "email": "Email", "password": "Password", "login": "Sign in", "inbox": "Inbox", "logout": "Sign out", "empty": "No requests yet", "new": "New", "reviewing": "Reviewing", "accepted": "Accepted", "rejected": "Rejected" },
-  "footer": { "rights": "All rights reserved", "made": "Made with passion 💛", "links": "Links" },
-  "common": { "kareem": "Kareem", "loading": "Loading" }
+  "meta": {
+    "home": "KAREEM | 9.bvj — Clips from the Wahi series"
+  },
+  "reels": {
+    "title": "Gallery",
+    "sub": "All the reels in one place",
+    "all": "All",
+    "top": "Top",
+    "newest": "Newest",
+    "watch": "Watch on Instagram",
+    "views": "views",
+    "likes": "likes",
+    "empty": "N/A"
+  },
+  "episodes": {
+    "title": "Wahi Episodes",
+    "sub": "The Wahi series — recitation & reflection",
+    "soon": "Full text coming soon",
+    "watch": "Watch episode",
+    "note": "Full text for every episode — coming soon, God willing. Follow new episodes on Instagram."
+  },
+  "about": {
+    "title": "About",
+    "sub": "The story, briefly",
+    "p1": "I'm Kareem, from Tlemcen — I gather the finest moments from the Wahi series: a recitation you hear, a verse you remember.",
+    "p2": "I started from absolute zero, and by God's grace — then the love of this audience — we reached where we are today. Every number is a story of a follower returning to their Lord.",
+    "p3": "I believe faith-based content deserves the finest presentation: a clean voice, a pure picture, words that stay.",
+    "milestones": "Milestones"
+  },
+  "stats": {
+    "title": "My Numbers",
+    "sub": "For brands & advertisers — channel file",
+    "ig": "Instagram",
+    "tt": "TikTok",
+    "reach": "Total reach",
+    "topViews": "Top views",
+    "topLikes": "Top likes",
+    "er": "Engagement rate",
+    "erNote": "Real engagement rate",
+    "updated": "Last updated",
+    "best": "Best work",
+    "contact": "Business contact"
+  },
+  "hire": {
+    "title": "Request Clipping",
+    "sub": "Send your brief — it lands in my dashboard instantly",
+    "name": "Name / company",
+    "contact": "Email or WhatsApp",
+    "source": "How did you find me?",
+    "budget": "Estimated budget",
+    "message": "Brief details",
+    "submit": "Send request",
+    "sending": "Sending...",
+    "ok": "Request received ✅ — I'll review and reply soon.",
+    "err": "Couldn't send — try again or DM me on Instagram.",
+    "note": "Faith-based content only (recitations, Wahi, education, ethics)."
+  },
+  "admin": {
+    "loginTitle": "Admin",
+    "email": "Email",
+    "password": "Password",
+    "login": "Sign in",
+    "inbox": "Inbox",
+    "logout": "Sign out",
+    "empty": "No requests yet",
+    "new": "New",
+    "reviewing": "Reviewing",
+    "accepted": "Accepted",
+    "rejected": "Rejected"
+  },
+  "footer": {
+    "rights": "All rights reserved",
+    "made": "Made with passion 💛",
+    "links": "Links"
+  },
+  "common": {
+    "kareem": "Kareem",
+    "loading": "Loading"
+  }
 }
