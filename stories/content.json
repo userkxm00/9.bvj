@@ -2,6 +2,17 @@
   "_help": "عدّل الأسئلة هنا ثم شغّل: node stories/make-stories.mjs — الصور تُولّد في stories/out/",
   "stories": [
     {
+      "id": "00-teaser",
+      "type": "teaser",
+      "theme": "dark",
+      "label": "استعدوا",
+      "question": [
+        "جاهزين لتحدي",
+        "القرآن اليوم؟"
+      ],
+      "cta": "اضغط «التالي» — 18 سؤالاً بانتظارك"
+    },
+    {
       "id": "01-tf-makki",
       "type": "tf",
       "theme": "dark",

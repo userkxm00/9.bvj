@@ -247,6 +247,22 @@ function buildSVG(story) {
 </svg>`;
   }
 
+  // قالب الترحيب — أول ستوري: تشويق تفاعلي بعلامة استفهام ذهبية ضخمة
+  if (story.type === 'teaser') {
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <rect width="${W}" height="${H}" fill="${t.bg}"/>
+  <g opacity="${t.watermark}" transform="translate(${CX},1010)">
+    <rect x="-550" y="-550" width="1100" height="1100" fill="none" stroke="${t.gold}" stroke-width="4" transform="rotate(45)"/>
+  </g>
+  ${chip(story.label, t)}
+  ${questionLines(story.question, t, { size: 86, y: 620, gap: 126, weight: 800 })}
+  <text x="${CX}" y="1170" text-anchor="middle" direction="rtl"
+    font-family="Tajawal" font-weight="800" font-size="260" fill="${t.gold}" opacity="0.9">؟</text>
+  ${cta(story.cta, t)}
+  ${footer(t)}
+</svg>`;
+  }
+
   const isAyah = story.type === 'complete';
 
   const qSize = story.type === 'prompt' ? 86 : isAyah ? 84 : 78;
