@@ -1,13 +1,15 @@
 ---
 /**
- * المونوجرام — نجمة ثمانية (مربعان متقاطعان) + «9»
- * رسم هندسي يدوي — العلامة المملوكة للموقع (docs/DESIGN.md §0)
+ * المونوجرام — نجمة ثمانية (مربعان متقاطعان بدوران 45°) + «9»
+ * SVG واحد بخطوط ذهبية — العلامة المملوكة للموقع
+ * عند draw=true: المربعان يُرسمان (stroke-dashoffset) ثم يظهر الرقم 9
  */
 interface Props {
   size?: number;
   class?: string;
+  draw?: boolean;
 }
-const { size = 48, class: cls = '' } = Astro.props;
+const { size = 48, class: cls = '', draw = false } = Astro.props;
 const id = `mono-${Math.random().toString(36).slice(2, 8)}`;
 ---
 
@@ -15,9 +17,10 @@ const id = `mono-${Math.random().toString(36).slice(2, 8)}`;
   width={size}
   height={size}
   viewBox="0 0 100 100"
-  class={cls}
+  class:list={[cls, draw && 'monogram-draw']}
   aria-hidden="true"
   fill="none"
+  role="img"
 >
   <defs>
     <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
@@ -26,17 +29,30 @@ const id = `mono-${Math.random().toString(36).slice(2, 8)}`;
     </linearGradient>
   </defs>
   <!-- مربعان متقاطعان = نجمة ثمانية -->
-  <rect x="14" y="14" width="72" height="72" stroke={`url(#${id})`} stroke-width="2.5" />
   <rect
+    class="mono-rect"
     x="14"
     y="14"
     width="72"
     height="72"
+    pathLength="100"
     stroke={`url(#${id})`}
     stroke-width="2.5"
-    transform="rotate(45 50 50)" />
+  />
+  <rect
+    class="mono-rect mono-rect-2"
+    x="14"
+    y="14"
+    width="72"
+    height="72"
+    pathLength="100"
+    stroke={`url(#${id})`}
+    stroke-width="2.5"
+    transform="rotate(45 50 50)"
+  />
   <!-- الرقم 9 بخط الرئيسي -->
   <text
+    class="mono-num"
     x="50"
     y="50"
     text-anchor="middle"

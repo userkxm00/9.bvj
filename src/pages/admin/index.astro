@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import { dict, getLocale, href } from '../../i18n';
 import { supabaseReady } from '../../lib/supabase';
 import episodes from '../../data/episodes.json';
+import statsData from '../../data/stats.json';
 
 const locale = getLocale(Astro.currentLocale);
 const d = dict(locale);
@@ -32,10 +33,18 @@ const d = dict(locale);
       data-ready={supabaseReady ? '1' : '0'}
       data-empty={d.admin.empty}
       data-err={d.hire.err}
+      data-defaults={JSON.stringify({
+        igFollowers: statsData.ig.followers,
+        ttFollowers: statsData.tt.followers,
+        reach: statsData.reach,
+        topViews: statsData.topViews,
+        posts: statsData.ig.posts,
+        updated: statsData.updated,
+      })}
     >
       <div id="leads-list" class="divide-y divide-gold/10"></div>
 
-      <!-- 📊 محرر الأرقام — يظهر في الموقع فوراً بعد الحفظ -->
+      <!-- محرر الأرقام — يظهر في الموقع فوراً بعد الحفظ -->
       <div class="border-t border-gold/15 p-6">
         <h2 class="font-display text-xl text-ivory">تحديث الأرقام</h2>
         <p class="mt-1 text-sm text-muted">يُحدَّث الموقع مباشرة بعد الحفظ — بلا إعادة بناء.</p>
@@ -69,7 +78,7 @@ const d = dict(locale);
         <span id="stats-status" class="ms-3 text-sm"></span>
       </div>
 
-      <!-- 🔗 محرر روابط الحلقات (يوتيوب / بلاي ليست) -->
+      <!-- محرر روابط الحلقات (يوتيوب / بلاي ليست) -->
       <div class="border-t border-gold/15 p-6">
         <h2 class="font-display text-xl text-ivory">روابط الحلقات (يوتيوب)</h2>
         <p class="mt-1 text-sm text-muted">اختر عنصراً و ضع رابطه — يظهر زر YouTube في صفحة الحلقات فوراً.</p>
@@ -77,7 +86,7 @@ const d = dict(locale);
           <label class="block">
             <span class="smallcaps mb-1.5 block text-muted">العنصر</span>
             <select id="ep-select" class="border border-gold/25 bg-ink px-3 py-2.5 text-ivory outline-none focus:border-gold">
-              <option value="playlist">🔗 البلاي ليست الكامل (وحي)</option>
+              <option value="playlist">البلاي ليست الكامل (وحي)</option>
               {episodes.map((ep) => <option value={ep.num}>{ep.title}</option>)}
             </select>
           </label>
@@ -114,7 +123,7 @@ const d = dict(locale);
 
     async function boot() {
       if (!supabase || panel?.dataset.ready !== '1') {
-        if (gate) gate.textContent = '⚙️ لم تُضبط متغيرات Supabase بعد.';
+        if (gate) gate.textContent = 'لم تُضبط متغيرات Supabase بعد — أضف PUBLIC_SUPABASE_URL و PUBLIC_SUPABASE_ANON_KEY في .env ثم أعد البناء.';
         return;
       }
       const { data: session } = await supabase.auth.getSession();
@@ -189,9 +198,18 @@ const d = dict(locale);
 
     // —— محرر الأرقام (حية) ——
     async function loadSettings() {
-      if (!supabase) return;
-      const { data } = await supabase.from('settings').select('value').eq('key', 'stats').maybeSingle();
-      const v = (data?.value ?? {}) as Record<string, string | number>;
+      // قيم افتراضية من ملف البيانات — ثم تُستبدل بقيم Supabase إن وُجدت
+      let v: Record<string, string | number> = {};
+      try {
+        v = JSON.parse(panel?.dataset.defaults ?? '{}');
+      } catch {
+        v = {};
+      }
+      if (supabase) {
+        const { data } = await supabase.from('settings').select('value').eq('key', 'stats').maybeSingle();
+        const live = (data?.value ?? null) as Record<string, string | number> | null;
+        if (live) v = { ...v, ...live };
+      }
       document.querySelectorAll<HTMLInputElement>('[data-stat]').forEach((inp) => {
         const k = inp.dataset.stat ?? '';
         if (k in v) inp.value = String(v[k]);
@@ -211,7 +229,7 @@ const d = dict(locale);
       const { error } = await supabase
         .from('settings')
         .upsert({ key: 'stats', value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
-      st.textContent = error ? 'خطأ — حاول مجدداً' : '✓ حُفظ — الموقع محدّث الآن';
+      st.textContent = error ? 'تعذّر الحفظ — حاول مجدداً' : 'حُفظ — الموقع محدّث الآن';
       st.className = 'ms-3 text-sm ' + (error ? 'text-danger' : 'text-emerald');
     });
 
@@ -234,7 +252,7 @@ const d = dict(locale);
           { num, youtube, type: num === 'playlist' ? 'playlist' : 'episode', updated_at: new Date().toISOString() },
           { onConflict: 'num' }
         );
-      st.textContent = error ? 'خطأ — حاول مجدداً' : '✓ حُفظ — افتح صفحة الحلقات';
+      st.textContent = error ? 'تعذّر الحفظ — حاول مجدداً' : 'حُفظ — افتح صفحة الحلقات';
       st.className = 'text-sm ' + (error ? 'text-danger' : 'text-emerald');
     });
 

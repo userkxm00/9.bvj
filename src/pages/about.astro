@@ -2,53 +2,107 @@
 import Base from '../layouts/Base.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import Monogram from '../components/Monogram.astro';
-import { dict, type Locale, getLocale } from '../i18n';
+import { dict, getLocale } from '../i18n';
 import stats from '../data/stats.json';
 
 const locale = getLocale(Astro.currentLocale);
 const d = dict(locale);
+
+// المحطات — تواريخ لاتينية كما هي في ملف البيانات (لا اختراع) — عناوين بلغتين
+type Milestone = { label: string; labelEn: string; date: string };
+const milestones = stats.milestones as Milestone[];
+const label = (m: Milestone) => (locale === 'ar' ? m.label : m.labelEn);
+const next = milestones.find((m) => !/^\d{4}-\d{2}$/.test(m.date));
+const dated = milestones.filter((m) => /^\d{4}-\d{2}$/.test(m.date));
+const services = [
+  { title: d.about.s1, desc: d.about.s1d },
+  { title: d.about.s2, desc: d.about.s2d },
+  { title: d.about.s3, desc: d.about.s3d },
+];
+const pageTitle =
+  locale === 'ar'
+    ? `عني — ${d.hero.name} | ${d.hero.handle}`
+    : `About — ${d.hero.name} | ${d.hero.handle}`;
 ---
 
-<Base title={`${d.about.title} — ${d.hero.name}`} description={d.about.p1} locale={locale}>
-  <section class="mx-auto max-w-4xl px-4 pb-24 pt-28 sm:px-6">
+<Base title={pageTitle} description={d.about.p1} locale={locale}>
+  <section class="mx-auto max-w-5xl px-4 pb-24 pt-28 sm:px-6">
     <SectionHeading index="04" title={d.about.title} sub={d.about.sub} />
 
     <div class="grid gap-12 md:grid-cols-12">
       <!-- نص القصة -->
       <div class="md:col-span-7" data-reveal>
-        <p class="font-quran text-2xl leading-loose text-ivory/90">﴿ {d.about.p1} ﴾</p>
-        <div class="my-6 h-px w-16 bg-gold/40"></div>
+        <p class="font-display text-2xl leading-relaxed text-ivory sm:text-3xl">
+          <span class="mask-line"><span>{d.about.p1}</span></span>
+        </p>
+        <div class="my-7 h-px w-16 bg-gold/40" aria-hidden="true"></div>
         <p class="leading-loose text-muted">{d.about.p2}</p>
         <p class="mt-4 leading-loose text-muted">{d.about.p3}</p>
       </div>
 
       <!-- المونوجرام -->
       <div class="flex items-start justify-center md:col-span-5" data-reveal>
-        <Monogram size={200} />
+        <div class="relative">
+          <Monogram size={220} />
+          <span class="absolute -end-3 -top-3 h-12 w-12 border-t border-e border-gold/40" aria-hidden="true"></span>
+          <span class="absolute -bottom-3 -start-3 h-12 w-12 border-b border-s border-gold/40" aria-hidden="true"></span>
+        </div>
       </div>
     </div>
 
-    <!-- المحطات — خط زمني تحريري -->
-    <div class="mt-16" data-reveal>
-      <div class="mb-6 flex items-center gap-3">
-        <span class="font-display text-sm text-gold">05</span>
-        <span class="h-px w-10 bg-gold/40"></span>
-        <h2 class="font-display text-2xl text-ivory">{d.about.milestones}</h2>
-      </div>
+    <!-- المحطات — خط زمني تحريري بتواريخ لاتينية -->
+    <div class="mt-20">
+      <SectionHeading index="05" title={d.about.milestones} />
       <ol class="border-s border-gold/25 ps-6">
         {
-          stats.milestones.map((m) => (
-            <li class="relative pb-8 last:pb-0">
+          dated.map((m) => (
+            <li class="relative pb-8 last:pb-0" data-reveal>
               <span
                 class="absolute -start-[31px] top-1.5 h-2.5 w-2.5 rounded-full border border-gold bg-ink"
                 aria-hidden="true"
               />
-              <p class="font-display text-lg text-ivory">{m.label}</p>
+              <p class="font-display text-lg text-ivory">{label(m)}</p>
               <p class="smallcaps mt-1 text-muted">{m.date}</p>
             </li>
           ))
         }
+        {
+          next && (
+            <li class="relative pb-0" data-reveal>
+              <span
+                class="absolute -start-[31px] top-1.5 h-2.5 w-2.5 border border-dashed border-gold bg-ink"
+                aria-hidden="true"
+              />
+              <p class="font-display text-lg text-ivory/70">{label(next)}</p>
+              <p class="smallcaps mt-1 text-muted">{locale === 'ar' ? 'قادم بمشيئة الله' : 'Coming, God willing'}</p>
+            </li>
+          )
+        }
       </ol>
+    </div>
+
+    <!-- خدماتي — صياغة مهنية -->
+    <div class="mt-20">
+      <SectionHeading index="06" title={d.about.servicesTitle} sub={d.about.servicesSub} />
+      <div class="grid gap-px border border-gold/15 bg-gold/10 md:grid-cols-3">
+        {
+          services.map((s, i) => (
+            <div class="bg-surface p-7" data-reveal>
+              <span class="stamp text-sm" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="mt-5 font-display text-xl text-ivory">{s.title}</h3>
+              <p class="mt-3 text-sm leading-relaxed text-muted">{s.desc}</p>
+            </div>
+          ))
+        }
+      </div>
+      <div class="mt-10" data-reveal>
+        <a
+          href={locale === 'ar' ? '/hire' : '/en/hire'}
+          class="inline-block border border-gold bg-gold px-7 py-3.5 font-medium text-ink transition-colors hover:bg-goldsoft"
+        >
+          {d.nav.hire}
+        </a>
+      </div>
     </div>
   </section>
 </Base>

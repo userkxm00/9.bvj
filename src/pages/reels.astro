@@ -2,36 +2,37 @@
 import Base from '../layouts/Base.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ReelCard, { type Reel } from '../components/ReelCard.astro';
-import { dict, type Locale, getLocale } from '../i18n';
+import { dict, getLocale } from '../i18n';
 import reelsRaw from '../data/reels.json';
 
 const locale = getLocale(Astro.currentLocale);
 const d = dict(locale);
 const reels = reelsRaw as Reel[];
 
-// الترتيب "الأعلى أداءً" = مشاهدات حقيقية فقط (المخفية تذهب للنهاية بلا تقدير)
+// الترتيب الأساسي: المشاهدات الحقيقية تتصدّر، والمخفية (null) للنهاية بلا تقدير
 const score = (r: Reel) => r.views ?? -1;
-const newest = [...reels].sort((a, b) => +new Date(b.date) - +new Date(a.date));
-const top = [...reels].sort((a, b) => score(b) - score(a));
-// الترتيب الافتراضي: الأحدث أولاً
-const order = new Map(newest.map((r, i) => [r.sc, i]));
+const byViews = [...reels].sort((a, b) => score(b) - score(a));
+const pageTitle =
+  locale === 'ar'
+    ? `الريلز — ${d.hero.name} | ${d.hero.handle}`
+    : `Reels — ${d.hero.name} | ${d.hero.handle}`;
+const pageDesc =
+  locale === 'ar'
+    ? 'كل ريلزات سلسلة وحي في مكان واحد — مشاهدات وإعجابات وروابط مباشرة، بالمشاهدات الحقيقية فقط.'
+    : 'All reels from the Wahi series in one place — real views, likes and direct links.';
 ---
 
-<Base
-  title={`المعرض — ${d.hero.name}`}
-  description="كل ريلزات سلسلة وحي في مكان واحد — مشاهدات وإعجابات وروابط مباشرة."
-  locale={locale}
->
+<Base title={pageTitle} description={pageDesc} locale={locale}>
   <section class="mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-6">
     <SectionHeading index="02" title={d.reels.title} sub={d.reels.sub} />
 
     <!-- فلاتر — تحريرية، بلا أزرار مستديرة لامعة -->
-    <div class="mb-10 flex flex-wrap gap-3" data-reveal role="tablist">
+    <div class="mb-10 flex flex-wrap gap-3" data-reveal role="group">
       {
         [
-          { k: 'all', label: d.reels.all },
           { k: 'top', label: d.reels.top },
           { k: 'new', label: d.reels.newest },
+          { k: 'all', label: d.reels.all },
         ].map((f, i) => (
           <button
             type="button"
@@ -51,15 +52,15 @@ const order = new Map(newest.map((r, i) => [r.sc, i]));
 
     <div id="reel-grid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {
-        reels.map((reel) => (
+        byViews.map((reel, i) => (
           <div
             data-card
             data-sc={reel.sc}
             data-score={score(reel)}
             data-date={+new Date(reel.date)}
-            data-order={order.get(reel.sc)}
+            data-order={i}
           >
-            <ReelCard reel={reel} locale={locale} index={order.get(reel.sc) ?? 0} />
+            <ReelCard reel={reel} locale={locale} index={i} />
           </div>
         ))
       }
@@ -68,14 +69,15 @@ const order = new Map(newest.map((r, i) => [r.sc, i]));
 </Base>
 
 <script>
-  // فلاتر المعرض — منطق صغير بلا مكتبات
+  // فلاتر المعرض — منطق صغير بلا مكتبات (المحتوى كامل في HTML بلا JS)
   const grid = document.getElementById('reel-grid');
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
   const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-card]'));
 
   const apply = (mode: string) => {
-    let list = [...cards];
+    const list = [...cards];
     if (mode === 'top') {
+      // مشاهدات حقيقية فقط — المخفية (score = -1) تبقى في النهاية
       list.sort((a, b) => Number(b.dataset.score) - Number(a.dataset.score));
     } else if (mode === 'new') {
       list.sort((a, b) => Number(b.dataset.date) - Number(a.dataset.date));
@@ -93,7 +95,7 @@ const order = new Map(newest.map((r, i) => [r.sc, i]));
       });
       btn.classList.remove('border-gold/30', 'text-muted');
       btn.classList.add('border-gold', 'bg-gold', 'text-ink');
-      apply(btn.dataset.filter ?? 'all');
+      apply(btn.dataset.filter ?? 'top');
     });
   });
 </script>

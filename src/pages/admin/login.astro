@@ -19,7 +19,7 @@ const d = dict(locale);
       {
         !supabaseReady && (
           <p class="border border-gold/30 p-4 text-center text-sm text-muted">
-            ⚙️ لم تُضبط متغيرات Supabase بعد — أضفها في .env ثم أعد البناء.
+            لم تُضبط متغيرات Supabase بعد — أضف PUBLIC_SUPABASE_URL و PUBLIC_SUPABASE_ANON_KEY في .env ثم أعد البناء.
           </p>
         )
       }
@@ -61,25 +61,41 @@ const d = dict(locale);
 
     const form = document.getElementById('admin-login') as HTMLFormElement | null;
     const status = document.getElementById('login-status');
+    let signedIn = false;
+    // إن وُجدت جلسة فعلاً → انتقل مباشرة إلى اللوحة
+    if (supabase && form?.dataset.ready === '1') {
+      supabase.auth.getSession().then(({ data }) => {
+        if (data.session) window.location.href = '/admin/';
+      });
+      // التقاط حدث تسجيل الدخول كمسار احتياطي (بلا تسابق مع التوجيه)
+      supabase.auth.onAuthStateChange((event) => {
+        if (event === 'SIGNED_IN' && signedIn) window.location.href = '/admin/';
+      });
+    }
     form?.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!supabase || form.dataset.ready !== '1') return;
       const fd = new FormData(form);
-      status!.textContent = '…';
-      status!.className = 'text-center text-sm text-muted';
+      const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      if (status) {
+        status.textContent = '…';
+        status.className = 'text-center text-sm text-muted';
+      }
       const { error } = await supabase.auth.signInWithPassword({
         email: String(fd.get('email')),
         password: String(fd.get('password')),
       });
       if (error) {
-        status!.textContent = error.message;
-        status!.className = 'text-center text-sm text-danger';
+        if (status) {
+          status.textContent = 'بيانات الدخول غير صحيحة — حاول مجدداً';
+          status.className = 'text-center text-sm text-danger';
+        }
+        if (btn) btn.disabled = false;
       } else {
-        window.location.href = form.dataset.base ?? '/admin/';
+        signedIn = true;
+        window.location.href = '/admin/';
       }
     });
-    // حفظ مسار اللوحة للعودة بعد الدخول
-    const f = document.getElementById('admin-login') as HTMLFormElement | null;
-    if (f) f.dataset.base = '/admin/';
   </script>
 </Base>

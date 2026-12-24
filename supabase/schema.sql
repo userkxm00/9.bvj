@@ -55,9 +55,18 @@ create table if not exists public.settings (
   updated_at timestamptz not null default now()
 );
 alter table public.settings enable row level security;
-create policy "settings_select_public" on public.settings for select to anon using (true);
+-- القراءة عامة (الزوار) — الكتابة للأدمن المسجّل دخوله فقط
+create policy "settings_select_public" on public.settings for select to anon, authenticated using (true);
 create policy "settings_write_auth"   on public.settings for insert to authenticated with check (true);
-create policy "settings_update_auth"  on public.settings for update to authenticated using (true);
+create policy "settings_update_auth"  on public.settings for update to authenticated using (true) with check (true);
+
+-- القيم الابتدائية الحقيقية (تُحدَّث لاحقاً من لوحة الأدمن) — آمن عند التكرار
+insert into public.settings (key, value)
+values (
+  'stats',
+  '{"igFollowers": 84294, "ttFollowers": 29621, "reach": 113915, "topViews": 144170, "posts": 38, "updated": "2026-12-24"}'::jsonb
+)
+on conflict (key) do nothing;
 
 -- episodes: روابط يوتيوب/بلاييست للحلقات (يُدمج مع البيانات الثابتة في الصفحة)
 create table if not exists public.episodes (
@@ -67,6 +76,6 @@ create table if not exists public.episodes (
   updated_at timestamptz not null default now()
 );
 alter table public.episodes enable row level security;
-create policy "episodes_select_public" on public.episodes for select to anon using (true);
+create policy "episodes_select_public" on public.episodes for select to anon, authenticated using (true);
 create policy "episodes_write_auth"    on public.episodes for insert to authenticated with check (true);
-create policy "episodes_update_auth"   on public.episodes for update to authenticated using (true);
+create policy "episodes_update_auth"   on public.episodes for update to authenticated using (true) with check (true);

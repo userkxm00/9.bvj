@@ -16,6 +16,40 @@ const linkList = [
 ];
 ---
 
+<!-- فاصل يدوي متموّج قبل الفوتر -->
+<div class="overflow-hidden" aria-hidden="true">
+  <svg viewBox="0 0 1440 48" preserveAspectRatio="none" class="block h-10 w-full">
+    <path
+      d="M0,26 C120,10 240,40 360,26 C480,12 600,38 720,24 C840,10 960,40 1080,26 C1200,12 1320,36 1440,22"
+      fill="none"
+      stroke="#c9a24b"
+      stroke-opacity="0.35"
+      stroke-width="1.5"
+    />
+    <path
+      d="M0,34 C140,20 260,44 380,32 C500,20 620,42 740,30 C860,18 980,44 1100,32 C1220,20 1330,40 1440,30"
+      fill="none"
+      stroke="#c9a24b"
+      stroke-opacity="0.15"
+      stroke-width="1"
+    />
+  </svg>
+</div>
+
+<!-- شريط جريدة متحرك فوق الفوتر — محتوى العلامة فقط، بلا أرقام وهمية -->
+<div class="marquee border-y border-gold/20 bg-ink py-3" aria-hidden="true">
+  <div class="marquee-track">
+    {
+      [...d.footer.marquee, ...d.footer.marquee].map((item) => (
+        <span class="flex items-center gap-10">
+          <span class="smallcaps text-gold/80">{item}</span>
+          <span class="text-gold/50">✦</span>
+        </span>
+      ))
+    }
+  </div>
+</div>
+
 <footer class="relative overflow-hidden border-t border-gold/20 bg-surface">
   <Pattern opacity={0.04} />
   <div class="relative mx-auto max-w-6xl px-4 py-14 sm:px-6">

@@ -17,7 +17,6 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.join(__dirname, '..');
 const OUT = path.join(__dirname, 'out');
 const FONTS = path.join(__dirname, 'fonts');
 

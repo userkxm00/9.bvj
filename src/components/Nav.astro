@@ -1,7 +1,6 @@
 ---
 import Monogram from './Monogram.astro';
 import { dict, href, otherLocale, type Locale } from '../i18n';
-import site from '../data/site.json';
 
 interface Props {
   locale: Locale;
@@ -14,16 +13,19 @@ const path = Astro.url.pathname;
 const base = path.startsWith('/en') ? path.slice(3) || '/' : path;
 
 const links = [
+  { key: 'home', to: '/' },
   { key: 'reels', to: '/reels' },
   { key: 'episodes', to: '/episodes' },
   { key: 'about', to: '/about' },
   { key: 'stats', to: '/stats' },
 ] as const;
+
+const isActive = (to: string) => (to === '/' ? base === '/' : base === to);
 ---
 
 <header
   id="site-nav"
-  class="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-300"
+  class="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-[background-color,border-color] duration-300"
 >
   <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
     <a href={href(locale, '/')} class="flex items-center gap-2.5" aria-label={d.common.kareem}>
@@ -40,11 +42,10 @@ const links = [
         links.map((l) => (
           <a
             href={href(locale, l.to)}
+            aria-current={isActive(l.to) ? 'page' : undefined}
             class:list={[
-              'rounded-sm px-3 py-2 text-sm text-muted transition-colors hover:text-ivory',
-              path === l.to || path === href(other, l.to).replace(`/${other}`, '') || path.endsWith(l.to)
-                ? 'text-gold'
-                : '',
+              'rounded-sm px-3 py-2 text-sm transition-colors hover:text-ivory',
+              isActive(l.to) ? 'text-gold' : 'text-muted',
             ]}
           >
             {d.nav[l.key]}
@@ -53,7 +54,13 @@ const links = [
       }
       <a
         href={href(locale, '/hire')}
-        class="ms-2 rounded-sm border border-gold/60 px-4 py-2 text-sm text-gold transition-colors hover:bg-gold hover:text-ink"
+        aria-current={isActive('/hire') ? 'page' : undefined}
+        class:list={[
+          'ms-2 rounded-sm border px-4 py-2 text-sm transition-colors',
+          isActive('/hire')
+            ? 'border-gold bg-gold text-ink'
+            : 'border-gold/60 text-gold hover:bg-gold hover:text-ink',
+        ]}
       >
         {d.nav.hire}
       </a>
@@ -77,14 +84,16 @@ const links = [
           <path d="M0 1h18M0 7h18M0 13h18" stroke="#c9a24b" stroke-width="1.5" />
         </svg>
       </summary>
-      <div
-        class="absolute end-0 top-12 w-56 border border-gold/25 bg-surface p-3 shadow-2xl"
-      >
+      <div class="absolute end-0 top-12 w-56 border border-gold/25 bg-surface p-3 shadow-2xl">
         {
           links.map((l) => (
             <a
               href={href(locale, l.to)}
-              class="block rounded-sm px-3 py-2.5 text-sm text-ivory hover:bg-surface2"
+              aria-current={isActive(l.to) ? 'page' : undefined}
+              class:list={[
+                'block rounded-sm px-3 py-2.5 text-sm hover:bg-surface2',
+                isActive(l.to) ? 'text-gold' : 'text-ivory',
+              ]}
             >
               {d.nav[l.key]}
             </a>
@@ -108,14 +117,14 @@ const links = [
 </header>
 
 <script>
-  // الشفاف يصبح سطحاً عند التمرير — تأثير هادئ فقط
+  // الشفاف يصبح سطحاً عند التمرير — تأثير هادئ فقط (بلا زجاج)
   const nav = document.getElementById('site-nav');
   const onScroll = () => {
     if (!nav) return;
     if (window.scrollY > 24) {
-      nav.classList.add('bg-ink/92', 'border-gold/20', 'backdrop-blur-sm');
+      nav.classList.add('bg-ink/95', 'border-gold/20');
     } else {
-      nav.classList.remove('bg-ink/92', 'border-gold/20', 'backdrop-blur-sm');
+      nav.classList.remove('bg-ink/95', 'border-gold/20');
     }
   };
   onScroll();

@@ -12,8 +12,8 @@
     "kicker": "Official page",
     "name": "KAREEM",
     "handle": "9.bvj",
-    "desc": "The finest moments from the Wahi series — a recitation you hear, a verse you remember, a heart returning to its Lord.",
-    "cta1": "View gallery",
+    "desc": "I gather the finest moments for you — a recitation you hear, a verse you remember, a heart returning to its Lord",
+    "cta1": "Browse the reels",
     "cta2": "Request clipping",
     "scroll": "Scroll"
   },
@@ -34,7 +34,7 @@
     "home": "KAREEM | 9.bvj — Clips from the Wahi series"
   },
   "reels": {
-    "title": "Gallery",
+    "title": "Reels",
     "sub": "All the reels in one place",
     "all": "All",
     "top": "Top",
@@ -45,19 +45,32 @@
     "empty": "N/A"
   },
   "episodes": {
-    "title": "Wahi Episodes",
+    "title": "Episodes",
     "sub": "The Wahi series — recitation & reflection",
     "soon": "Full text coming soon",
     "watch": "Watch episode",
+    "playlist": "Full playlist — Wahi series",
+    "youtube": "YouTube",
+    "episodeBadge": "Episode",
+    "playlistBadge": "Playlist",
+    "linkedReels": "linked reels",
     "note": "Full text for every episode — coming soon, God willing. Follow new episodes on Instagram."
   },
   "about": {
     "title": "About",
     "sub": "The story, briefly",
     "p1": "I'm Kareem, from Tlemcen — I gather the finest moments from the Wahi series: a recitation you hear, a verse you remember.",
-    "p2": "I started from absolute zero, and by God's grace — then the love of this audience — we reached where we are today. Every number is a story of a follower returning to their Lord.",
+    "p2": "I started from zero, knowing nothing, and God guided me to this path — then by God's grace and this audience's love, we reached where we are today. Every number is a story of a follower returning to their Lord.",
     "p3": "I believe faith-based content deserves the finest presentation: a clean voice, a pure picture, words that stay.",
-    "milestones": "Milestones"
+    "milestones": "Milestones",
+    "servicesTitle": "My services",
+    "servicesSub": "What I offer to creators and brands",
+    "s1": "Clipping",
+    "s1d": "Focused short clips cut from long content — carefully chosen and paced to serve the message.",
+    "s2": "Editing",
+    "s2d": "Clean cuts and thoughtful sequencing of moments and verses — a clear picture and a pure voice, no distraction.",
+    "s3": "Quranic content",
+    "s3d": "Recitations, verses, and moving clips presented faithfully — faith-based content worthy of your audience."
   },
   "stats": {
     "title": "My Numbers",
@@ -83,7 +96,7 @@
     "message": "Brief details",
     "submit": "Send request",
     "sending": "Sending...",
-    "ok": "Request received ✅ — I'll review and reply soon.",
+    "ok": "Request received — I'll review and reply soon.",
     "err": "Couldn't send — try again or DM me on Instagram.",
     "note": "Faith-based content only (recitations, Wahi, education, ethics)."
   },
@@ -102,8 +115,9 @@
   },
   "footer": {
     "rights": "All rights reserved",
-    "made": "Made with passion 💛",
-    "links": "Links"
+    "made": "Made with passion",
+    "links": "Links",
+    "marquee": ["9.bvj", "A recitation you hear", "A verse you remember", "A heart returning to its Lord", "Kareem — Tlemcen"]
   },
   "common": {
     "kareem": "Kareem",

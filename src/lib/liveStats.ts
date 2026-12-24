@@ -18,8 +18,9 @@ export async function applyLiveStats(): Promise<void> {
     document.querySelectorAll<HTMLElement>('[data-live]').forEach((el) => {
       const key = el.dataset.live ?? '';
       const v = value[key];
-      if (typeof v === 'number') {
-        el.textContent = fmt.format(v);
+      if (typeof v === 'number' && Number.isFinite(v)) {
+        // أرقام لاتينية فقط — بدون فواصل للعناصر data-raw
+        el.textContent = el.dataset.raw === 'true' ? String(v) : fmt.format(v);
         if (el.hasAttribute('data-count')) el.dataset.count = String(v);
       } else if (typeof v === 'string' && v) {
         el.textContent = v;

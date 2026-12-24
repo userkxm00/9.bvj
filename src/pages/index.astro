@@ -5,7 +5,7 @@ import Monogram from '../components/Monogram.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import StatCounter from '../components/StatCounter.astro';
 import ReelCard, { type Reel } from '../components/ReelCard.astro';
-import { dict, href, type Locale, getLocale } from '../i18n';
+import { dict, href, getLocale } from '../i18n';
 import site from '../data/site.json';
 import stats from '../data/stats.json';
 import reelsRaw from '../data/reels.json';
@@ -32,30 +32,30 @@ const counters = [
   <section class="relative overflow-hidden pt-16">
     <Pattern opacity={0.05} />
 
-    <!-- شريط جانبي عمودي — لمسة تحريرية -->
+    <!-- شريط جانبي عمودي بنص لاتيني صغير — لمسة تحريرية -->
     <div
-      class="pointer-events-none absolute start-6 top-1/2 hidden -translate-y-1/2 rotate-180 lg:block"
+      class="pointer-events-none absolute start-6 top-1/2 hidden -translate-y-1/2 lg:block"
       style="writing-mode: vertical-rl;"
       aria-hidden="true"
     >
-      <span class="smallcaps text-muted/70">Clips · DZ · Est. 2025</span>
+      <span class="smallcaps text-muted/70">Clips · Tlemcen · DZ · Est. 2025</span>
     </div>
 
-    <div class="relative mx-auto max-w-6xl px-4 pb-20 pt-14 sm:px-6 sm:pt-20">
+    <div class="relative mx-auto max-w-6xl px-4 pb-24 pt-14 sm:px-6 sm:pt-20">
       <div class="grid items-center gap-12 lg:grid-cols-12">
-        <!-- العمود النصي -->
+        <!-- العمود النصي (أعرض — غير متناظر) -->
         <div class="lg:col-span-7" data-reveal>
           <div class="mb-6 flex items-center gap-3">
-            <span class="h-px w-8 bg-gold/50"></span>
+            <span class="h-px w-8 bg-gold/50" aria-hidden="true"></span>
             <span class="smallcaps text-gold">{d.hero.kicker}</span>
           </div>
 
           <h1 class="font-display text-[clamp(2.75rem,9vw,5.5rem)] leading-[0.95] text-ivory">
-            {d.hero.name}
-            <span class="block text-gold">9.bvj</span>
+            <span class="mask-line"><span>{d.hero.name}</span></span>
+            <span class="mask-line text-gold"><span>{d.hero.handle}</span></span>
           </h1>
 
-          <!-- الآية — خط النسخ -->
+          <!-- الآية — خط أميري -->
           <p
             class="mt-8 max-w-lg font-quran text-[clamp(1.25rem,2.6vw,1.75rem)] leading-loose text-ivory/85"
             dir="rtl"
@@ -66,7 +66,7 @@ const counters = [
 
           <p class="mt-6 max-w-md text-base leading-relaxed text-muted">{d.hero.desc}</p>
 
-          <div class="mt-9 flex flex-wrap gap-4">
+          <div class="mt-9 flex flex-wrap items-center gap-4">
             <a
               href={href(locale, '/reels')}
               class="border border-gold bg-gold px-7 py-3.5 font-medium text-ink transition-colors hover:bg-goldsoft"
@@ -75,17 +75,20 @@ const counters = [
             </a>
             <a
               href={href(locale, '/hire')}
-              class="border border-gold/40 px-7 py-3.5 text-gold transition-colors hover:border-gold"
+              class="group inline-flex items-center gap-2 px-2 py-3.5 text-gold transition-colors hover:text-goldsoft"
             >
-              {d.hero.cta2}
+              <span class="border-b border-gold/40 pb-0.5 transition-colors group-hover:border-gold">
+                {d.hero.cta2}
+              </span>
+              <span aria-hidden="true">↖</span>
             </a>
           </div>
         </div>
 
-        <!-- العمود البصري: مونوجرام ضخم — العلامة -->
-        <div class="flex justify-center lg:col-span-5 lg:justify-end" data-reveal>
-          <div class="relative">
-            <Monogram size={300} class="opacity-90 sm:max-w-none" />
+        <!-- العمود البصري: مونوجرام 300px يُرسم عند التحميل -->
+        <div class="flex justify-center lg:col-span-5 lg:justify-end">
+          <div class="relative scale-90 sm:scale-100">
+            <Monogram size={300} class="opacity-90" draw={true} />
             <!-- إطار شعري مزاح — تفاصيل يدوية -->
             <span
               class="absolute -end-4 -top-4 h-16 w-16 border-t border-e border-gold/40"
@@ -99,7 +102,7 @@ const counters = [
     </div>
   </section>
 
-  <!-- ═══════════ شريط الأرقام ═══════════ -->
+  <!-- ═══════════ شريط الأرقام — 4 عدّادات حية ═══════════ -->
   <section class="border-y border-gold/15 bg-surface">
     <div class="mx-auto grid max-w-6xl grid-cols-2 gap-px px-4 sm:px-6 lg:grid-cols-4">
       {
@@ -110,7 +113,6 @@ const counters = [
               i % 2 === 1 ? 'border-s border-gold/10' : '',
               i >= 2 ? 'border-t border-gold/10 lg:border-t-0' : '',
               i === 2 ? 'lg:border-s lg:border-gold/10' : '',
-              i === 3 ? 'lg:border-s lg:border-gold/10' : '',
             ]}
           >
             <StatCounter value={c.value} label={c.label} locale={locale} live={c.live} />
@@ -120,7 +122,7 @@ const counters = [
     </div>
   </section>
 
-  <!-- ═══════════ الأكثر مشاهدة ═══════════ -->
+  <!-- ═══════════ الأكثر مشاهدة — حقيقية فقط ═══════════ -->
   <section class="mx-auto max-w-6xl px-4 py-20 sm:px-6">
     <SectionHeading index="01" title={d.home.featuredTitle} sub={d.home.featuredSub} />
     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -141,7 +143,9 @@ const counters = [
     <Pattern opacity={0.04} />
     <div class="relative mx-auto max-w-3xl px-4 py-20 text-center sm:px-6" data-reveal>
       <Monogram size={54} class="mx-auto" />
-      <h2 class="mt-6 font-display text-3xl text-ivory sm:text-4xl">{d.home.ctaTitle}</h2>
+      <h2 class="mt-6 font-display text-3xl text-ivory sm:text-4xl">
+        <span class="mask-line"><span>{d.home.ctaTitle}</span></span>
+      </h2>
       <p class="mx-auto mt-4 max-w-lg text-muted">{d.home.ctaSub}</p>
       <a
         href={href(locale, '/hire')}
@@ -151,8 +155,4 @@ const counters = [
       </a>
     </div>
   </section>
-  <script>
-    import { applyLiveStats } from '../lib/liveStats';
-    applyLiveStats();
-  </script>
 </Base>

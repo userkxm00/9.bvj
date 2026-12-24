@@ -1,7 +1,10 @@
 ---
 import { n, type Locale } from '../i18n';
 
-/** عدّاد رقمي — القيمة النهائية مكتوبة في HTML (تعمل بلا JS) وتحسب عند الظهور */
+/**
+ * عدّاد رقمي — القيمة النهائية مكتوبة في HTML (تعمل بلا JS) وتحسب عند الظهور
+ * giant=true: رقم عملاق بخط أميري + خط ذهبي يُرسم تحته (صفحة أرقامي)
+ */
 interface Props {
   value: number;
   label: string;
@@ -9,19 +12,24 @@ interface Props {
   format?: boolean;
   /** مفتاح حي من Supabase — يُحدَّث من الأدمن فوراً */
   live?: string;
+  giant?: boolean;
 }
-const { value, label, locale = 'ar', format = true, live } = Astro.props;
+const { value, label, locale = 'ar', format = true, live, giant = false } = Astro.props;
 const initial = format ? n(value, locale) : String(value);
 ---
 
 <div class="stat" data-reveal>
   <div
-    class="font-display text-4xl leading-none text-gold sm:text-5xl"
+    class:list={[
+      'leading-none text-gold',
+      giant ? 'font-quran text-5xl sm:text-6xl' : 'font-display text-4xl sm:text-5xl',
+    ]}
     data-count={value}
     data-live={live}
     data-raw={!format}
   >
     {initial}
   </div>
+  {giant && <span class="gold-line mx-auto mt-4 w-16" aria-hidden="true"></span>}
   <div class="smallcaps mt-3 text-muted">{label}</div>
 </div>
