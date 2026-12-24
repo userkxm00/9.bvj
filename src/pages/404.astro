@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Monogram from '../components/Monogram.astro';
+import { dict, href, getLocale } from '../i18n';
+
+const locale = getLocale(Astro.currentLocale);
+const d = dict(locale);
+---
+
+<Base title={`${d.notFound.title} — ${d.hero.name}`} description={d.notFound.sub} locale={locale}>
+  <section class="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center px-4 pb-24 pt-28 text-center">
+    <Monogram size={72} />
+    <p class="mt-10 font-display text-[clamp(6rem,20vw,10rem)] font-bold leading-none text-blue" aria-hidden="true">404</p>
+    <h1 class="mt-4 font-display text-3xl font-semibold text-ink">
+      <span class="mask-line is-visible"><span>{d.notFound.title}</span></span>
+    </h1>
+    <p class="mt-4 max-w-md leading-relaxed text-inksoft">{d.notFound.sub}</p>
+    <div class="mt-10 flex flex-wrap items-center justify-center gap-6">
+      <a href={href(locale, '/')} class="bg-ink px-7 py-3.5 font-medium text-paper transition-colors hover:bg-blueink">
+        {d.notFound.home}
+      </a>
+      <a href={href(locale, '/reels')} class="rule-link font-medium text-ink">
+        {d.notFound.reels} ←
+      </a>
+    </div>
+  </section>
+</Base>

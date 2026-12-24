@@ -11,7 +11,7 @@ const locale = getLocale(Astro.currentLocale);
 const d = dict(locale);
 const reels = reelsRaw as Reel[];
 
-// الربط الثنائي: كل حلقة وريلزاتها (ربط تلقائي برقم الحلقة)
+// الربط الثنائي: كل حلقة وريلزاتها (ربط تلقائي برقم الحلقة ep === num)
 const withReels = episodes.map((ep) => ({
   ...ep,
   myReels: reels.filter((r) => r.ep === ep.num),
@@ -26,88 +26,95 @@ const pageTitle =
   <section class="mx-auto max-w-5xl px-4 pb-24 pt-28 sm:px-6">
     <SectionHeading index="03" title={d.episodes.title} sub={d.episodes.sub} />
 
-    <!-- شريط البلاي ليست الكامل — يظهر فقط عند إضافة رابطه من الأدمن -->
-    <div class="mb-8 hidden" id="playlist-bar">
+    <!-- شريط البلاي ليست الكامل — يظهر فقط عند وجود رابط حقيقي محفوظ من اللوحة -->
+    <div class="mb-10 hidden" id="playlist-bar">
       <a
         id="playlist-link"
         href="#"
         target="_blank"
         rel="noopener noreferrer"
-        class="flex items-center justify-between border border-gold/40 bg-surface px-6 py-4 transition-colors hover:border-gold"
+        class="group flex items-center justify-between border border-blue bg-skysoft px-6 py-5 transition-colors hover:border-bluedeep"
       >
-        <span class="font-display flex items-center gap-3 text-lg text-ivory">
-          <svg width="22" height="16" viewBox="0 0 22 16" fill="none" aria-hidden="true">
-            <rect x="0.75" y="0.75" width="20.5" height="14.5" rx="3.25" stroke="#c9a24b" stroke-width="1.5" />
-            <path d="M9 5l5 3-5 3V5z" fill="#c9a24b" />
+        <span class="flex items-center gap-4">
+          <svg width="26" height="19" viewBox="0 0 26 19" fill="none" aria-hidden="true">
+            <rect x="1" y="1" width="24" height="17" rx="4" stroke="#172B3A" stroke-width="1.5" />
+            <path d="M11 6l6 3.5-6 3.5V6z" fill="#B89A62" />
           </svg>
-          {d.episodes.playlist}
+          <span class="font-display text-lg font-semibold text-ink">{d.episodes.playlist}</span>
         </span>
-        <span class="smallcaps text-gold">YouTube ↗</span>
+        <span class="micro text-inksoft transition-colors group-hover:text-goldink">YouTube ↗</span>
       </a>
     </div>
 
-    <ol class="border-t border-gold/15">
+    {
+      withReels.length === 0 && (
+        <div class="border border-line bg-white px-8 py-16 text-center" data-reveal>
+          <p class="font-display text-xl font-semibold text-ink">{d.episodes.empty}</p>
+        </div>
+      )
+    }
+
+    <!-- الأرشيف المطبوع — صفوف تحريرية بأرقام ضخمة -->
+    <ol class="border-t border-line">
       {
         withReels.map((ep) => (
-          <li
-            id={ep.slug}
-            class="group scroll-mt-24 border-b border-gold/15"
-            data-ep-row={ep.num}
-          >
-            <div class="flex items-center gap-4 py-6 sm:gap-6" data-reveal>
-              {/* رقم الحلقة — ختم مطبعة برابط ثابت */}
-              <a href={`#${ep.slug}`} class="shrink-0" aria-label={ep.title}>
-                <span class="stamp text-lg sm:text-xl">{ep.num}</span>
+          <li id={ep.slug} class="group scroll-mt-24 border-b border-line" data-ep-row={ep.num}>
+            <div class="grid grid-cols-[auto_1fr_auto] items-center gap-5 py-8 sm:gap-8" data-reveal>
+              <!-- رقم الحلقة — ضخم باهت، وختم المرساة -->
+              <a href={`#${ep.slug}`} class="flex items-center gap-4" aria-label={ep.title}>
+                <span class="font-display text-5xl font-semibold leading-none text-blue sm:text-6xl">
+                  {ep.num}
+                </span>
               </a>
 
-              <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <h2 class="font-display text-xl text-ivory sm:text-2xl">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-3">
+                  <h2 class="font-display text-xl font-semibold text-ink sm:text-2xl">
                     <span class="mask-line"><span>{ep.title}</span></span>
                   </h2>
                   <span
                     data-ep-badge
                     data-label-episode={d.episodes.episodeBadge}
                     data-label-playlist={d.episodes.playlistBadge}
-                    class="smallcaps hidden border border-gold/50 px-2 py-0.5 text-gold"
+                    class="micro hidden border border-gold px-2 py-0.5 text-goldink"
                   />
                 </div>
-                <p class="mt-1 text-sm text-muted">
+                <p class="mt-1.5 text-sm text-inksoft">
                   {ep.myReels.length > 0
                     ? `${ep.myReels.length} ${d.episodes.linkedReels}`
                     : d.episodes.soon}
+                  {'date' in ep && (ep as { date?: string }).date ? ` · ${(ep as { date?: string }).date}` : ''}
                 </p>
               </div>
 
-              {/* زر YouTube — مخفي حتى يضيف الأدمن الرابط (من الملف أو Supabase) */}
-              <a
-                data-ep-yt
-                href={ep.youtube || '#'}
-                target="_blank"
-                rel="noopener noreferrer"
-                class:list={[
-                  'smallcaps hidden shrink-0 border border-gold/50 px-4 py-2.5 text-gold transition-colors hover:bg-gold hover:text-ink',
-                ]}
-              >
-                {d.episodes.youtube} ↗
-              </a>
-
-              {/* رابط الريل على إنستغرام — من ملف البيانات الحقيقي */}
-              {ep.hasReel && ep.sc && (
+              <div class="flex shrink-0 items-center gap-3">
+                <!-- زر YouTube — يظهر فقط عند وجود رابط صحيح محفوظ -->
                 <a
-                  href={`${site.igReelBase}${ep.sc}/`}
+                  data-ep-yt
+                  href={ep.youtube || '#'}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="smallcaps shrink-0 border border-gold/25 px-4 py-2.5 text-muted transition-colors hover:border-gold/60 hover:text-gold"
+                  class="micro hidden items-center gap-2 border border-ink px-4 py-2.5 text-ink transition-colors hover:bg-ink hover:text-paper"
                 >
-                  Instagram ↗
+                  {d.episodes.youtube} ↗
                 </a>
-              )}
+                <!-- رابط الريل الحقيقي على إنستغرام -->
+                {ep.hasReel && ep.sc && (
+                  <a
+                    href={`${site.igReelBase}${ep.sc}/`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="micro border border-line px-4 py-2.5 text-inksoft transition-colors hover:border-bluedeep hover:text-ink"
+                  >
+                    {d.episodes.ig} ↗
+                  </a>
+                )}
+              </div>
             </div>
 
-            {/* ريلزات هذه الحلقة — تظهر أسفلها تلقائياً */}
+            {/* ريلزات هذه الحلقة — شبكة مصغرة تحتها */}
             {ep.myReels.length > 0 && (
-              <div class="grid gap-4 pb-8 ps-14 sm:grid-cols-2 sm:ps-20 lg:grid-cols-3">
+              <div class="grid gap-4 pb-8 ps-0 sm:grid-cols-2 sm:ps-[5.5rem] lg:grid-cols-3">
                 {ep.myReels.map((reel, j) => (
                   <ReelCard reel={reel} locale={locale} index={j} />
                 ))}
@@ -118,23 +125,26 @@ const pageTitle =
       }
     </ol>
 
-    <p class="mt-8 border-s-2 border-gold/40 ps-4 text-sm leading-relaxed text-muted" data-reveal>
+    <p class="mt-10 max-w-xl border-s-2 border-gold ps-4 text-sm leading-relaxed text-inksoft" data-reveal>
       {d.episodes.note}
     </p>
   </section>
 
-  <!-- روابط يوتيوب الحية من الأدمن (Supabase) — تظهر فور حفظها -->
+  <!-- روابط يوتيوب الحية من لوحة الإدارة (Supabase) — تظهر وتُحدَّث فور حفظها -->
   <script>
     import { supabase } from '../lib/supabase';
 
-    // 1) روابط موجودة في ملف البيانات نفسه (youtube غير فارغ) تظهر حتى بلا Supabase
-    document.querySelectorAll<HTMLAnchorElement>('[data-ep-yt]').forEach((a) => {
-      if (a.getAttribute('href') && a.getAttribute('href') !== '#') {
-        a.classList.remove('hidden');
-      }
-    });
+    function showStaticLinks() {
+      // روابط موجودة في ملف البيانات نفسه (youtube غير فارغ) تظهر حتى بلا Supabase
+      document.querySelectorAll<HTMLAnchorElement>('[data-ep-yt]').forEach((a) => {
+        const href = a.getAttribute('href');
+        if (href && href !== '#') {
+          a.classList.remove('hidden');
+          a.classList.add('inline-flex');
+        }
+      });
+    }
 
-    // 2) ثم الروابط الحية من جدول episodes في Supabase
     async function applyEpisodeLinks() {
       if (!supabase) return;
       try {
@@ -142,37 +152,50 @@ const pageTitle =
         if (!data) return;
         for (const row of data) {
           if (row.num === 'playlist') {
+            const bar = document.getElementById('playlist-bar');
+            const link = document.getElementById('playlist-link') as HTMLAnchorElement | null;
+            if (!bar || !link) continue;
             if (row.youtube) {
-              const bar = document.getElementById('playlist-bar');
-              const link = document.getElementById('playlist-link') as HTMLAnchorElement | null;
-              if (bar && link) {
-                link.href = row.youtube;
-                bar.classList.remove('hidden');
-              }
+              link.href = row.youtube;
+              bar.classList.remove('hidden');
+            } else {
+              // حُذف الرابط من اللوحة — يختفي الشريط فوراً
+              bar.classList.add('hidden');
             }
             continue;
           }
-          if (!row.youtube) continue;
           const el = document.querySelector(`[data-ep-row="${CSS.escape(String(row.num))}"]`);
           if (!el) continue;
           const a = el.querySelector<HTMLAnchorElement>('[data-ep-yt]');
           const badge = el.querySelector<HTMLElement>('[data-ep-badge]');
-          if (a) {
+          if (!a) continue;
+          if (row.youtube) {
             a.href = row.youtube;
             a.classList.remove('hidden');
-          }
-          if (badge) {
-            badge.textContent =
-              row.type === 'playlist'
-                ? badge.dataset.labelPlaylist ?? 'Playlist'
-                : badge.dataset.labelEpisode ?? 'Episode';
-            badge.classList.remove('hidden');
+            a.classList.add('inline-flex');
+            if (badge) {
+              badge.textContent =
+                row.type === 'playlist'
+                  ? badge.dataset.labelPlaylist ?? 'Playlist'
+                  : badge.dataset.labelEpisode ?? 'Episode';
+              badge.classList.remove('hidden');
+            }
+          } else {
+            // رابط محذوف — يختفي الزر (لا رابط مكسور أبداً)
+            a.classList.add('hidden');
+            a.classList.remove('inline-flex');
+            a.href = '#';
+            if (badge) badge.classList.add('hidden');
           }
         }
       } catch {
         /* تُترك الصفحة كما بُنيت */
       }
     }
-    applyEpisodeLinks();
+
+    document.addEventListener('astro:page-load', () => {
+      showStaticLinks();
+      applyEpisodeLinks();
+    });
   </script>
 </Base>

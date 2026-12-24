@@ -1,13 +1,15 @@
 ---
-import '@fontsource/reem-kufi/400.css';
-import '@fontsource/reem-kufi/600.css';
-import '@fontsource/reem-kufi/700.css';
-import '@fontsource/tajawal/400.css';
-import '@fontsource/tajawal/500.css';
-import '@fontsource/tajawal/700.css';
+import '@fontsource/alexandria/400.css';
+import '@fontsource/alexandria/500.css';
+import '@fontsource/alexandria/600.css';
+import '@fontsource/alexandria/700.css';
+import '@fontsource/ibm-plex-sans-arabic/400.css';
+import '@fontsource/ibm-plex-sans-arabic/500.css';
+import '@fontsource/ibm-plex-sans-arabic/600.css';
 import '@fontsource/amiri/400.css';
 import '@fontsource/amiri/700.css';
 import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
 import { dir, type Locale } from '../i18n';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -27,11 +29,13 @@ const ogImage = new URL('/og.png', Astro.site ?? 'http://localhost').href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- كلاس js: الحركة تحسين فقط — بدون JS يبقى كل المحتوى مرئياً -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical.href} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#0a0a0c" />
+    <meta name="theme-color" content="#F7F8F6" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -39,21 +43,22 @@ const ogImage = new URL('/og.png', Astro.site ?? 'http://localhost').href;
     <meta property="og:locale" content={locale === 'ar' ? 'ar_DZ' : 'en_US'} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <!-- كلاس js: الحركة تحسين فقط — بدون JS يبقى كل المحتوى مرئياً -->
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <ClientRouter />
   </head>
-  <body class="bg-ink text-ivory antialiased">
+  <body class="bg-paper text-ink antialiased">
     <Nav locale={locale} />
     <main id="main">
       <slot />
     </main>
     <Footer locale={locale} />
     <script>
-      import { initReveal, initCounters } from '../scripts/reveal';
+      import { initMotion } from '../scripts/reveal';
       import { applyLiveStats } from '../lib/liveStats';
-      initReveal();
-      initCounters();
-      applyLiveStats();
+      // يعمل مع View Transitions: يُعاد التهيئة بعد كل تنقل، ومرة واحدة عند التحميل الأول
+      document.addEventListener('astro:page-load', () => {
+        initMotion();
+        applyLiveStats();
+      });
     </script>
   </body>
 </html>

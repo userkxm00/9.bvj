@@ -2,34 +2,36 @@
 import { n, type Locale } from '../i18n';
 
 /**
- * عدّاد رقمي — القيمة النهائية مكتوبة في HTML (تعمل بلا JS) وتحسب عند الظهور
- * giant=true: رقم عملاق بخط أميري + خط ذهبي يُرسم تحته (صفحة أرقامي)
+ * عدّاد رقمي تحريري — القيمة النهائية مكتوبة في HTML (تعمل بلا JS)
+ * giant=true: رقم تحريري ضخم بخط Alexandria + خط ذهبي يُرسم تحته
+ * live: مفتاح حي من Supabase (data-live) — يُحدَّث من لوحة الإدارة فوراً
  */
 interface Props {
-  value: number;
+  value: number | null;
   label: string;
   locale?: Locale;
-  format?: boolean;
-  /** مفتاح حي من Supabase — يُحدَّث من الأدمن فوراً */
+  /** مفتاح حي: igFollowers | ttFollowers | reach | topViews | posts */
   live?: string;
   giant?: boolean;
 }
-const { value, label, locale = 'ar', format = true, live, giant = false } = Astro.props;
-const initial = format ? n(value, locale) : String(value);
+const { value, label, locale = 'ar', live, giant = false } = Astro.props;
+// القيم غير المتاحة تُعرض — ولا تُعتبر صفراً أبداً
+const available = typeof value === 'number' && Number.isFinite(value);
+const initial = available ? n(value, locale) : '—';
 ---
 
-<div class="stat" data-reveal>
+<div class="stat text-center" data-reveal>
   <div
     class:list={[
-      'leading-none text-gold',
-      giant ? 'font-quran text-5xl sm:text-6xl' : 'font-display text-4xl sm:text-5xl',
+      'font-display font-semibold leading-none text-ink',
+      giant ? 'text-5xl sm:text-6xl lg:text-7xl' : 'text-4xl sm:text-5xl',
     ]}
-    data-count={value}
+    data-count={available ? value : undefined}
     data-live={live}
-    data-raw={!format}
+    data-unavailable={!available ? 'true' : undefined}
   >
     {initial}
   </div>
-  {giant && <span class="gold-line mx-auto mt-4 w-16" aria-hidden="true"></span>}
-  <div class="smallcaps mt-3 text-muted">{label}</div>
+  {giant && <span class="gold-line mx-auto mt-5 w-14" aria-hidden="true"></span>}
+  <div class="micro mt-3 text-inksoft">{label}</div>
 </div>

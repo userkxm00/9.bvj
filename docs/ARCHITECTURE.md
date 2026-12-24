@@ -1,122 +1,36 @@
-# 🏗️ الأرشيتكتور — 9.bvj Site
+# البنية التقنية — 9.bvj
 
-## 1. الفلسفة
+## المبدأ: Static HTML + Progressive Enhancement
 
-> **موقع ثابت (Static-First) + خدمات سحابية صغيرة** — يُنشر على أي استضافة ثابتة بلا تعديل، ولوحة الأدمن تعمل عبر Supabase بدون خادم خاص.
+1. كل النصوص الأساسية في HTML المبني — **الموقع يعمل بلا JavaScript**.
+2. ملفات `src/data/*.json` توفر القيم الأولية الحقيقية.
+3. عند التحميل تجلب السكربتات الخفيفة القيم الحديثة من Supabase وتحدّث العناصر الحية (`data-live`) بأمان عبر `textContent`.
+4. عند فشل الاتصال تبقى القيم الاحتياطية الحقيقية — لا شاشات فارغة.
+5. لا SSR ولا خادم دائم — مخرجات ثابتة تُنشر على أي استضافة.
 
-## 2. حزمة التقنيات (القرار النهائي)
+## طبقات الأمان
 
-| الطبقة | التقنية | المبرر |
-|---|---|---|
-| الإطار | **Astro 7** (static output) | أسرع بناءً للمحتوى: 0.2–3.7KB JS مقابل 131KB في Next — مثالي لـSEO |
-| التنسيق | **Tailwind CSS 4** عبر `@tailwindcss/vite` | نظام تصميم + RTL منطقي |
-| اللغة | **TypeScript** | تنظيم وسلامة |
-| البيانات (المحتوى) | **JSON محلي** في `src/data/` | مصدر حقيقة واحد، إصدارات مع Git، بناء بلا إنترنت |
-| قاعدة البيانات | **Supabase** (Auth + Postgres + RLS) | العروض/الرسائل + دخول الأدمن — مفعّل بالفعل |
-| الخطوط | **@fontsource** (Reem Kufi / Tajawal / Amiri) | لا CDN خارجي |
-| النشر | **أي استضافة ثابتة** | راجع §6 |
+- المتصفح لا يملك إلا المفتاح العام `anon` — **لا service_role في المستودع إطلاقاً**.
+- RLS هو خط الدفاع الحقيقي: `is_admin()` (security definer) تفحص جدول `admin_users` من جهة القاعدة.
+- تسجيل الدخول وحده لا يمنح أي صلاحية إدارية — الواجهة تستدعي `rpc('is_admin')` وكل سياسات RLS تستخدم الدالة نفسها.
+- بيانات العملاء (`leads`) قراءتها للأدمن فقط، والإدراج العام مضبوط (`status='new'` + قيود أطوال).
+- الهروب من HTML في لوحة الإدارة (`escapeHtml`) + بناء DOM آمن (`textContent`) في البطاقات الحية — لا حقن HTML من بيانات المستخدم.
 
-## 3. هيكل المجلدات
+## التحديث الحي (Live Data Binding)
 
-```
-├── docs/                      # التوثيق (هذا المجلد)
-│   ├── PLAN.md  ARCHITECTURE.md  DESIGN.md  DATA.md
-├── src/
-│   ├── pages/
-│   │   ├── index.astro        # الرئيسية (عربي)
-│   │   ├── reels.astro        # معرض الريلز
-│   │   ├── episodes.astro     # حلقات وحي
-│   │   ├── about.astro        # عني
-│   │   ├── stats.astro        # أرقامي (Press Kit)
-│   │   ├── hire.astro         # اطلب كليبينغ (نموذج العروض)
-│   │   ├── admin/
-│   │   │   ├── index.astro    # اللوحة (صندوق العروض + الإعدادات)
-│   │   │   └── login.astro    # تسجيل الدخول
-│   │   └── en/                # المرآة الإنجليزية (same pages)
-│   ├── components/            # Nav, Hero, ReelCard, StatCounter...
-│   ├── layouts/Base.astro     # الهيكل العام + SEO + OG
-│   ├── i18n/                  # ar.json, en.json, index.ts
-│   ├── data/                  # reels.json, episodes.json, stats.json, site.json
-│   ├── lib/supabase.ts        # عميل Supabase (Public)
-│   └── scripts/               # reveal.ts (IntersectionObserver)
-├── supabase/
-│   └── schema.sql             # الجداول + RLS (leads, admin)
-├── public/                    # covers/, og.png, favicon.svg, manifest.webmanifest
-├── .github/workflows/deploy.yml   # نشر GitHub Pages (اختياري)
-├── astro.config.mjs  tailwind (via vite)  tsconfig.json
-└── package.json
-```
+`data-live="igFollowers | ttFollowers | reach | topViews | posts | updated | er"`
+→ `src/lib/liveStats.ts` يقرأ `settings.key='stats'` ويحدّث كل عنصر — `Intl.NumberFormat('en-US')` حصراً.
 
-## 4. تدفق البيانات
+- **الريلز**: إن وُجدت صفوف في جدول `reels` تُعرض في `/reels` (DOM آمن)، وإلا تبقى بيانات JSON.
+- **الحلقات**: روابط `episodes` تُظهر/تخفي أزرار YouTube وشريط البلاي ليست فور حفظها أو حذفها.
 
-```
-[المحتوى الثابت]  reels.json / episodes.json / stats.json
-        │  (يُقرأ وقت البناء — SEO كامل)
-        ▼
-   صفحات Astro ────────► HTML ثابت ──► أي استضافة
+## بوابة الجودة الآلية
 
-[الديناميكي]  نموذج "اطلب كليبينغ"
-        │  (PostgREST عبر Supabase JS في المتصفح)
-        ▼
-   Supabase table: leads  ◄──── RLS: الكتابة عامة (معطوب)، القراءة للمدير فقط
-        │
-        ▼
-   /admin (Supabase Auth) ── صندوق العروض ── تحديث الحالة
-```
+- `npm run build` = `validate-data` (أنواع JSON) → `astro build` → `check-latin-digits` (يفشل البناء عند `٠-٩` في المبني أو المصادر).
+- `npm test` = جناح من 87 فحصاً (مسارات، Console، محتوى، ترتيب، نموذج، تحديث حي، صلاحيات، بلا JS، A11Y).
+- `npm run check` = astro check (TS strict) — الالتزام: 0 أخطاء · 0 تحذيرات.
 
-## 5. مخطط Supabase (`supabase/schema.sql`)
+## الحركة والتنقل
 
-```sql
--- leads: عروض الكليبينغ
-create table public.leads (
-  id uuid primary key default gen_random_uuid(),
-  created_at timestamptz not null default now(),
-  name text not null,              -- اسم المرسل
-  contact text not null,           -- بريد/واتساب/حساب
-  source text,                     -- من أين جاء (إنستغرام...)
-  budget text,                     -- الميزانية
-  message text not null,           -- الرسالة
-  status text not null default 'new'  -- new | reviewing | accepted | rejected
-);
--- RLS:
--- 1) insert: مسموح للجميع (النموذج العام)
--- 2) select/update: لدور المدير فقط (authenticated + role='admin')
-```
-
-**الحماية:** صفحات `/admin` تتحقق من الجلسة في المتصفح، لكن **الحماية الحقيقية RLS** — بدون جلسة مدير لا تُقرأ أي صفوف.
-
-## 6. النشر (Portable — بلا اقتصار)
-
-المخرجات: `dist/` ثابت تماماً. يشتغل على:
-
-| الاستضافة | الطريقة |
-|---|---|
-| **GitHub Pages** | workflow `.github/workflows/deploy.yml` جاهز |
-| **Cloudflare Pages** | build `npm run build` · output `dist` |
-| **Netlify** | `netlify.toml` جاهز · output `dist` |
-| **Vercel** | framework preset Astro · output `dist` |
-
-متغيرات البيئة (للنشر الديناميكي فقط — البناء يعمل بدونها):
-```
-PUBLIC_SUPABASE_URL=...
-PUBLIC_SUPABASE_ANON_KEY=...
-```
-
-## 7. i18n
-
-- عربي = الافتراضي عند `/` (RTL) · إنجليزي عند `/en` (LTR).
-- القواميس في `src/i18n/{ar,en}.json` + مساعد `t(locale, key)`.
-
-## 8. الأداء والحدود
-
-- JS المُسلَّم ≤ 20KB (reveal + counters + supabase-js فقط في صفحات تحتاجه).
-- صور: أغلفة الريلز WebP ≤ 80KB للغلاف، `loading="lazy"`.
-- لا مكتبات تحليلات خارجية في v1.
-
-## 9. القرارات المعلّقة
-
-| القرار | الحالة |
-|---|---|
-| الدومين | 🕐 لاحقاً (GitHub Student Pack: `.me` / `.studio` / `.dev`) — `site` في astro.config يُحدَّث عندئذ |
-| المحتوى الديناميكي (تحديث أرقام من اللوحة) | v2: اللوحة تعدّل JSON عبر GitHub API أو القراءة من Supabase |
-| PWA / OG generator | v3 |
+- Astro `ClientRouter` لانتقالات صفحات مدروسة + إعادة تهيئة السكربتات عبر حدث `astro:page-load` (روابط `data-bound` تمنع الربط المزدوج).
+- `prefers-reduced-motion` يوقف كل الحركة (CSS + عدّادات تقفز للنهاية).

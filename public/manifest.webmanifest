@@ -1,11 +1,11 @@
 {
-  "name": "كريم | 9.bvj",
+  "name": "KAREEM — 9.bvj",
   "short_name": "9.bvj",
-  "description": "كليبس من سلسلة وحي — تلاوة وتدبّر",
+  "description": "كريم — 9.bvj | كليبينغ ومحتوى قرآني من تلمسان",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0a0c",
-  "theme_color": "#0a0a0c",
+  "background_color": "#F7F8F6",
+  "theme_color": "#F7F8F6",
   "lang": "ar",
   "dir": "rtl",
   "icons": [

@@ -1,262 +1,663 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Monogram from '../../components/Monogram.astro';
 import { dict, getLocale, href } from '../../i18n';
 import { supabaseReady } from '../../lib/supabase';
 import episodes from '../../data/episodes.json';
 import statsData from '../../data/stats.json';
+import reelsData from '../../data/reels.json';
 
 const locale = getLocale(Astro.currentLocale);
 const d = dict(locale);
+const defaults = {
+  igFollowers: statsData.ig.followers,
+  ttFollowers: statsData.tt.followers,
+  reach: statsData.reach,
+  topViews: statsData.topViews,
+  posts: statsData.ig.posts,
+  er: statsData.ig.er,
+  updated: statsData.updated,
+};
 ---
 
-<Base title={d.admin.inbox} description={d.admin.inbox} locale={locale}>
+<Base title={d.admin.inbox} description={d.admin.loginSub} locale={locale}>
   <section class="mx-auto max-w-5xl px-4 pb-24 pt-28 sm:px-6">
-    <div class="mb-8 flex flex-wrap items-center justify-between gap-4" data-reveal>
-      <div>
-        <span class="smallcaps text-gold">Admin</span>
-        <h1 class="font-display text-3xl text-ivory">{d.admin.inbox}</h1>
+    <!-- رأس اللوحة -->
+    <div class="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5" data-reveal>
+      <div class="flex items-center gap-3">
+        <Monogram size={40} />
+        <div>
+          <span class="micro text-goldink">Admin</span>
+          <h1 class="font-display text-2xl font-semibold text-ink">{d.admin.loginTitle}</h1>
+        </div>
       </div>
-      <div class="flex items-center gap-4">
-        <a href={href(locale, '/')} class="smallcaps text-muted hover:text-gold">← {d.nav.home}</a>
+      <div class="flex items-center gap-5">
+        <a href={href(locale, '/')} class="rule-link text-sm text-inksoft">← {d.admin.backToSite}</a>
         <button
           id="admin-logout"
-          class="smallcaps border border-gold/40 px-4 py-2 text-gold transition-colors hover:bg-gold hover:text-ink"
+          class="border border-ink px-4 py-2 text-sm text-ink transition-colors hover:bg-ink hover:text-paper"
         >
           {d.admin.logout}
         </button>
       </div>
     </div>
 
+    <!-- بوابة التحميل/التحقق -->
+    <p id="admin-gate" class="border border-line bg-white p-8 text-center text-inksoft">{d.admin.loading}</p>
+
+    <!-- اللوحة -->
     <div
       id="admin-panel"
-      class="hidden border border-gold/20 bg-surface"
+      class="hidden"
       data-ready={supabaseReady ? '1' : '0'}
       data-empty={d.admin.empty}
-      data-err={d.hire.err}
-      data-defaults={JSON.stringify({
-        igFollowers: statsData.ig.followers,
-        ttFollowers: statsData.tt.followers,
-        reach: statsData.reach,
-        topViews: statsData.topViews,
-        posts: statsData.ig.posts,
-        updated: statsData.updated,
-      })}
+      data-loading={d.admin.loading}
+      data-defaults={JSON.stringify(defaults)}
+      data-reels={JSON.stringify(reelsData)}
     >
-      <div id="leads-list" class="divide-y divide-gold/10"></div>
-
-      <!-- محرر الأرقام — يظهر في الموقع فوراً بعد الحفظ -->
-      <div class="border-t border-gold/15 p-6">
-        <h2 class="font-display text-xl text-ivory">تحديث الأرقام</h2>
-        <p class="mt-1 text-sm text-muted">يُحدَّث الموقع مباشرة بعد الحفظ — بلا إعادة بناء.</p>
-        <div class="mt-4 grid gap-4 sm:grid-cols-3">
-          <label class="block">
-            <span class="smallcaps mb-1.5 block text-muted">متابع إنستغرام</span>
-            <input data-stat="igFollowers" type="number" class="w-full border border-gold/25 bg-ink px-3 py-2.5 text-ivory outline-none focus:border-gold" />
-          </label>
-          <label class="block">
-            <span class="smallcaps mb-1.5 block text-muted">متابع تيك توك</span>
-            <input data-stat="ttFollowers" type="number" class="w-full border border-gold/25 bg-ink px-3 py-2.5 text-ivory outline-none focus:border-gold" />
-          </label>
-          <label class="block">
-            <span class="smallcaps mb-1.5 block text-muted">إجمالي الجمهور</span>
-            <input data-stat="reach" type="number" class="w-full border border-gold/25 bg-ink px-3 py-2.5 text-ivory outline-none focus:border-gold" />
-          </label>
-          <label class="block">
-            <span class="smallcaps mb-1.5 block text-muted">أعلى مشاهدة</span>
-            <input data-stat="topViews" type="number" class="w-full border border-gold/25 bg-ink px-3 py-2.5 text-ivory outline-none focus:border-gold" />
-          </label>
-          <label class="block">
-            <span class="smallcaps mb-1.5 block text-muted">عدد المنشورات</span>
-            <input data-stat="posts" type="number" class="w-full border border-gold/25 bg-ink px-3 py-2.5 text-ivory outline-none focus:border-gold" />
-          </label>
-          <label class="block">
-            <span class="smallcaps mb-1.5 block text-muted">آخر تحديث</span>
-            <input data-stat="updated" type="date" class="w-full border border-gold/25 bg-ink px-3 py-2.5 text-ivory outline-none focus:border-gold" />
-          </label>
-        </div>
-        <button id="save-stats" class="mt-4 border border-gold bg-gold px-6 py-2.5 font-medium text-ink transition-colors hover:bg-goldsoft">حفظ الأرقام</button>
-        <span id="stats-status" class="ms-3 text-sm"></span>
+      <!-- تبويبات -->
+      <div class="mb-8 flex flex-wrap gap-6 border-b border-line" role="tablist" aria-label={d.admin.loginTitle}>
+        {
+          (['leads', 'stats', 'episodes', 'reels'] as const).map((t, i) => (
+            <button
+              type="button"
+              data-tab={t}
+              role="tab"
+              aria-selected={i === 0 ? 'true' : 'false'}
+              class:list={[
+                'border-b-2 pb-3 text-sm transition-colors',
+                i === 0 ? 'border-ink font-semibold text-ink' : 'border-transparent text-inksoft hover:text-ink',
+              ]}
+            >
+              {d.admin.tabs[t]}
+            </button>
+          ))
+        }
       </div>
 
-      <!-- محرر روابط الحلقات (يوتيوب / بلاي ليست) -->
-      <div class="border-t border-gold/15 p-6">
-        <h2 class="font-display text-xl text-ivory">روابط الحلقات (يوتيوب)</h2>
-        <p class="mt-1 text-sm text-muted">اختر عنصراً و ضع رابطه — يظهر زر YouTube في صفحة الحلقات فوراً.</p>
-        <div class="mt-4 flex flex-wrap items-end gap-4">
+      <!-- ═══ صندوق العروض ═══ -->
+      <div data-tab-panel="leads" class="border border-line bg-white">
+        <div id="leads-list" class="divide-y divide-line">
+          <p class="p-8 text-center text-inksoft">{d.admin.loading}</p>
+        </div>
+      </div>
+
+      <!-- ═══ تحديث الأرقام ═══ -->
+      <div data-tab-panel="stats" class="hidden border border-line bg-white p-6 sm:p-8">
+        <h2 class="font-display text-xl font-semibold text-ink">{d.admin.statsTitle}</h2>
+        <p class="mt-1 text-sm text-inksoft">{d.admin.statsSub}</p>
+        <div class="mt-6 grid gap-4 sm:grid-cols-3">
           <label class="block">
-            <span class="smallcaps mb-1.5 block text-muted">العنصر</span>
-            <select id="ep-select" class="border border-gold/25 bg-ink px-3 py-2.5 text-ivory outline-none focus:border-gold">
-              <option value="playlist">البلاي ليست الكامل (وحي)</option>
+            <span class="micro mb-1.5 block text-inksoft">{d.admin.fIg}</span>
+            <input data-stat="igFollowers" type="number" min="0" class="field" />
+          </label>
+          <label class="block">
+            <span class="micro mb-1.5 block text-inksoft">{d.admin.fTt}</span>
+            <input data-stat="ttFollowers" type="number" min="0" class="field" />
+          </label>
+          <label class="block">
+            <span class="micro mb-1.5 block text-inksoft">{d.admin.fReach}</span>
+            <input data-stat="reach" type="number" min="0" class="field" />
+          </label>
+          <label class="block">
+            <span class="micro mb-1.5 block text-inksoft">{d.admin.fTopViews}</span>
+            <input data-stat="topViews" type="number" min="0" class="field" />
+          </label>
+          <label class="block">
+            <span class="micro mb-1.5 block text-inksoft">{d.admin.fPosts}</span>
+            <input data-stat="posts" type="number" min="0" class="field" />
+          </label>
+          <label class="block">
+            <span class="micro mb-1.5 block text-inksoft">{d.admin.fEr}</span>
+            <input data-stat="er" type="number" min="0" max="100" step="0.1" class="field" />
+          </label>
+          <label class="block">
+            <span class="micro mb-1.5 block text-inksoft">{d.admin.fUpdated}</span>
+            <input data-stat="updated" type="date" class="field" />
+          </label>
+        </div>
+        <div class="mt-6 flex items-center gap-4">
+          <button id="save-stats" class="bg-ink px-6 py-2.5 font-medium text-paper transition-colors hover:bg-blueink disabled:opacity-60">
+            {d.admin.save}
+          </button>
+          <span id="stats-status" class="text-sm" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <!-- ═══ روابط الحلقات ═══ -->
+      <div data-tab-panel="episodes" class="hidden border border-line bg-white p-6 sm:p-8">
+        <h2 class="font-display text-xl font-semibold text-ink">{d.admin.epTitle}</h2>
+        <p class="mt-1 text-sm text-inksoft">{d.admin.epSub}</p>
+        <div class="mt-6 flex flex-wrap items-end gap-4">
+          <label class="block">
+            <span class="micro mb-1.5 block text-inksoft">{d.admin.epItem}</span>
+            <select id="ep-select" class="field">
+              <option value="playlist">{d.admin.epPlaylist}</option>
               {episodes.map((ep) => <option value={ep.num}>{ep.title}</option>)}
             </select>
           </label>
           <label class="block min-w-[260px] flex-1">
-            <span class="smallcaps mb-1.5 block text-muted">رابط يوتيوب</span>
-            <input id="ep-url" type="url" placeholder="https://youtube.com/playlist?list=… أو رابط حلقة"
-              class="w-full border border-gold/25 bg-ink px-3 py-2.5 text-ivory outline-none focus:border-gold" />
+            <span class="micro mb-1.5 block text-inksoft">{d.admin.epUrl}</span>
+            <input id="ep-url" type="url" dir="ltr" placeholder="https://youtube.com/…" class="field" />
           </label>
-          <button id="save-ep" class="border border-gold bg-gold px-6 py-2.5 font-medium text-ink transition-colors hover:bg-goldsoft">حفظ الرابط</button>
-          <span id="ep-status" class="text-sm"></span>
+          <button id="save-ep" class="bg-ink px-6 py-2.5 font-medium text-paper transition-colors hover:bg-blueink disabled:opacity-60">
+            {d.admin.save}
+          </button>
+          <button id="del-ep" class="border border-danger px-6 py-2.5 text-danger transition-colors hover:bg-danger hover:text-white disabled:opacity-60">
+            {d.admin.epDelete}
+          </button>
+          <span id="ep-status" class="text-sm" role="status" aria-live="polite"></span>
+        </div>
+        <p id="ep-current" class="mt-4 text-sm text-inksoft"></p>
+      </div>
+
+      <!-- ═══ إدارة الريلز ═══ -->
+      <div data-tab-panel="reels" class="hidden">
+        <div class="border border-line bg-white p-6 sm:p-8">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h2 class="font-display text-xl font-semibold text-ink">{d.admin.reelsTitle}</h2>
+              <p class="mt-1 text-sm text-inksoft">{d.admin.reelsSub}</p>
+            </div>
+            <button id="reel-new" class="bg-ink px-5 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-blueink">
+              + {d.admin.reelAdd}
+            </button>
+          </div>
+
+          <!-- نموذج الإضافة/التعديل -->
+          <form id="reel-form" class="mt-6 hidden border border-blue bg-skysoft p-5">
+            <input type="hidden" name="editId" value="" />
+            <div class="grid gap-4 sm:grid-cols-3">
+              <label class="block">
+                <span class="micro mb-1.5 block text-inksoft">{d.admin.fTitle} *</span>
+                <input name="title" required maxlength="120" class="field" />
+              </label>
+              <label class="block">
+                <span class="micro mb-1.5 block text-inksoft">{d.admin.fSc}</span>
+                <input name="sc" dir="ltr" maxlength="64" class="field" />
+              </label>
+              <label class="block">
+                <span class="micro mb-1.5 block text-inksoft">{d.admin.fEp}</span>
+                <select name="ep" class="field">
+                  <option value="">—</option>
+                  {episodes.map((ep) => <option value={ep.num}>{ep.title}</option>)}
+                </select>
+              </label>
+              <label class="block">
+                <span class="micro mb-1.5 block text-inksoft">{d.admin.fDate} *</span>
+                <input name="date" type="date" required class="field" />
+              </label>
+              <label class="block">
+                <span class="micro mb-1.5 block text-inksoft">{d.admin.fDur}</span>
+                <input name="dur" dir="ltr" maxlength="8" placeholder="30" class="field" />
+              </label>
+              <label class="block">
+                <span class="micro mb-1.5 block text-inksoft">{d.admin.fViews}</span>
+                <input name="views" type="number" min="0" class="field" />
+              </label>
+              <label class="block">
+                <span class="micro mb-1.5 block text-inksoft">{d.admin.fLikes}</span>
+                <input name="likes" type="number" min="0" class="field" />
+              </label>
+              <label class="block sm:col-span-2">
+                <span class="micro mb-1.5 block text-inksoft">{d.admin.fCover}</span>
+                <input name="cover" type="url" dir="ltr" maxlength="500" class="field" />
+              </label>
+            </div>
+            <div class="mt-4 flex flex-wrap gap-6">
+              <label class="flex items-center gap-2 text-sm text-inksoft">
+                <input type="checkbox" name="featured" class="h-4 w-4 accent-[#172B3A]" /> {d.admin.fFeatured}
+              </label>
+              <label class="flex items-center gap-2 text-sm text-inksoft">
+                <input type="checkbox" name="crown" class="h-4 w-4 accent-[#172B3A]" /> {d.admin.fCrown}
+              </label>
+              <label class="flex items-center gap-2 text-sm text-inksoft">
+                <input type="checkbox" name="showViews" checked class="h-4 w-4 accent-[#172B3A]" /> {d.admin.fShowViews}
+              </label>
+              <label class="flex items-center gap-2 text-sm text-inksoft">
+                <input type="checkbox" name="showLikes" checked class="h-4 w-4 accent-[#172B3A]" /> {d.admin.fShowLikes}
+              </label>
+            </div>
+            <div class="mt-5 flex items-center gap-4">
+              <button type="submit" class="bg-ink px-6 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-blueink disabled:opacity-60">
+                {d.admin.save}
+              </button>
+              <button type="button" id="reel-cancel" class="border border-line px-6 py-2.5 text-sm text-inksoft transition-colors hover:border-ink hover:text-ink">
+                {d.admin.cancel}
+              </button>
+              <span id="reel-form-status" class="text-sm" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+
+          <!-- قائمة الريلز -->
+          <div id="reels-list" class="mt-6 divide-y divide-line border-t border-line">
+            <p class="p-6 text-center text-inksoft">{d.admin.loading}</p>
+          </div>
         </div>
       </div>
     </div>
-
-    <p id="admin-gate" class="border border-gold/25 bg-surface p-8 text-center text-muted">
-      …
-    </p>
   </section>
 
   <script>
     import { supabase } from '../../lib/supabase';
 
-    const panel = document.getElementById('admin-panel');
-    const gate = document.getElementById('admin-gate');
-    const list = document.getElementById('leads-list');
-    const logout = document.getElementById('admin-logout');
+    const fmt = new Intl.NumberFormat('en-US');
 
-    const LABELS: Record<string, string> = {
-      new: 'جديد',
-      reviewing: 'قيد المراجعة',
-      accepted: 'مقبول',
-      rejected: 'مرفوض',
-    };
+    function escapeHtml(s: unknown): string {
+      return String(s ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
 
-    async function boot() {
-      if (!supabase || panel?.dataset.ready !== '1') {
-        if (gate) gate.textContent = 'لم تُضبط متغيرات Supabase بعد — أضف PUBLIC_SUPABASE_URL و PUBLIC_SUPABASE_ANON_KEY في .env ثم أعد البناء.';
-        return;
-      }
-      const { data: session } = await supabase.auth.getSession();
-      if (!session.session) {
+    function initAdmin() {
+      const panel = document.getElementById('admin-panel');
+      const gateEl = document.getElementById('admin-gate');
+      if (!panel || !gateEl || panel.dataset.bound) return;
+      panel.dataset.bound = '1';
+      const gate = gateEl;
+      const isEn = document.documentElement.lang === 'en';
+      const L = {
+        notReady: isEn
+          ? 'Supabase is not configured yet — add values to .env and rebuild.'
+          : 'لم تُضبط متغيرات Supabase بعد — أضف القيم في .env ثم أعد البناء.',
+        unauthorized: isEn
+          ? 'This account does not have admin privileges.'
+          : 'هذا الحساب لا يملك صلاحيات الإدارة.',
+        saveErr: isEn ? "Couldn't save — try again" : 'تعذّر الحفظ — حاول مجدداً',
+        savedStats: isEn ? 'Saved — the site is updated now' : 'حُفظ — الموقع محدّث الآن',
+        savedEp: isEn ? 'Saved — open the episodes page' : 'حُفظ — افتح صفحة الحلقات',
+        epDeleted: isEn ? 'Link deleted' : 'حُذف الرابط',
+        epInvalid: isEn ? 'Enter a valid YouTube link' : 'أدخل رابط يوتيوب صالحاً',
+        empty: panel.dataset.empty ?? '',
+        reelSaved: isEn ? 'Reel saved' : 'حُفظ الريلز',
+        reelDeleted: isEn ? 'Reel deleted' : 'حُذف الريلز',
+        confirmDelete: isEn ? 'Delete this reel permanently?' : 'هل تريد حذف هذا الريلز نهائياً؟',
+        none: isEn ? 'No link' : 'بلا رابط',
+        edit: isEn ? 'Edit' : 'تعديل',
+        del: isEn ? 'Delete' : 'حذف',
+      };
+
+      // ── التبويبات ──
+      const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tab]'));
+      const showTab = (name: string) => {
+        tabs.forEach((t) => {
+          const on = t.dataset.tab === name;
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+          t.classList.toggle('border-ink', on);
+          t.classList.toggle('font-semibold', on);
+          t.classList.toggle('text-ink', on);
+          t.classList.toggle('border-transparent', !on);
+          t.classList.toggle('text-inksoft', !on);
+        });
+        document.querySelectorAll<HTMLElement>('[data-tab-panel]').forEach((p) => {
+          p.classList.toggle('hidden', p.dataset.tabPanel !== name);
+        });
+      };
+      tabs.forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab ?? 'leads')));
+
+      // ── تسجيل الخروج ──
+      document.getElementById('admin-logout')?.addEventListener('click', async () => {
+        await supabase?.auth.signOut();
         window.location.href = '/admin/login';
-        return;
+      });
+
+      // ── الإقلاع: جلسة + صلاحية إدارة حقيقية (RPC is_admin يقرأ جدول admin_users) ──
+      async function boot() {
+        if (!supabase || panel?.dataset.ready !== '1') {
+          gate.textContent = L.notReady;
+          return;
+        }
+        const { data: session } = await supabase.auth.getSession();
+        if (!session.session) {
+          window.location.href = '/admin/login';
+          return;
+        }
+        // لا يكفي تسجيل الدخول — التحقق من دور Admin في قاعدة البيانات
+        const { data: isAdmin, error: rpcErr } = await supabase.rpc('is_admin');
+        if (rpcErr || isAdmin !== true) {
+          gate.textContent = L.unauthorized;
+          gate.classList.add('text-danger');
+          await supabase.auth.signOut();
+          return;
+        }
+        gate.classList.add('hidden');
+        panel.classList.remove('hidden');
+        loadLeads();
+        loadSettings();
+        loadReels();
       }
-      gate?.classList.add('hidden');
-      panel?.classList.remove('hidden');
 
-      const { data: leads, error } = await supabase
-        .from('leads')
-        .select('*')
-        .order('created_at', { ascending: false });
+      // ═══ العروض ═══
+      const LABELS: Record<string, string> = isEn
+        ? { new: 'New', reviewing: 'Reviewing', accepted: 'Accepted', rejected: 'Rejected' }
+        : { new: 'جديد', reviewing: 'قيد المراجعة', accepted: 'مقبول', rejected: 'مرفوض' };
 
-      if (error || !leads || leads.length === 0) {
-        if (list) list.innerHTML = `<p class="p-8 text-center text-muted">${panel?.dataset.empty ?? ''}</p>`;
-        return;
-      }
-
-      if (list) {
+      async function loadLeads() {
+        const list = document.getElementById('leads-list');
+        if (!supabase || !list) return;
+        const { data: leads, error } = await supabase
+          .from('leads')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (error || !leads || leads.length === 0) {
+          list.innerHTML = `<p class="p-8 text-center text-inksoft">${escapeHtml(L.empty)}</p>`;
+          return;
+        }
         list.innerHTML = leads
           .map(
             (l) => `
-          <article class="p-6" data-id="${l.id}">
+          <article class="p-6" data-id="${escapeHtml(l.id)}">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 class="font-display text-lg text-ivory">${escapeHtml(l.name)}</h2>
-                <p class="mt-1 text-sm text-muted">
+                <h3 class="font-display text-lg font-semibold text-ink">${escapeHtml(l.name)}</h3>
+                <p class="mt-1 text-sm text-inksoft">
                   ${escapeHtml(l.contact)}
                   ${l.source ? ` · ${escapeHtml(l.source)}` : ''}
-                  ${l.budget ? ` · <span class="text-gold">${escapeHtml(l.budget)}</span>` : ''}
+                  ${l.budget ? ` · <span class="text-goldink">${escapeHtml(l.budget)}</span>` : ''}
                 </p>
-                <p class="mt-1 smallcaps text-muted/70">${new Date(l.created_at).toLocaleString('ar-EG-u-nu-latn')}</p>
+                <p class="micro mt-1.5 text-inksoft/70">${new Date(l.created_at).toLocaleString('en-GB')}</p>
               </div>
-              <select data-status class="border border-gold/30 bg-ink px-3 py-2 text-sm text-ivory outline-none focus:border-gold">
+              <select data-status aria-label="${isEn ? 'Status' : 'الحالة'}" class="field w-auto text-sm">
                 ${['new', 'reviewing', 'accepted', 'rejected']
                   .map(
                     (s) =>
-                      `<option value="${s}" ${l.status === s ? 'selected' : ''}>${LABELS[s]}</option>`
+                      `<option value="${s}" ${l.status === s ? 'selected' : ''}>${escapeHtml(LABELS[s])}</option>`
                   )
                   .join('')}
               </select>
             </div>
-            <p class="mt-4 border-s-2 border-gold/40 ps-4 text-sm leading-relaxed text-ivory/85">${escapeHtml(l.message)}</p>
+            <p class="mt-4 border-s-2 border-blue ps-4 text-sm leading-relaxed text-ink">${escapeHtml(l.message)}</p>
           </article>`
           )
           .join('');
-
         list.querySelectorAll<HTMLSelectElement>('select[data-status]').forEach((sel) => {
           sel.addEventListener('change', async () => {
             const id = sel.closest('article')?.getAttribute('data-id');
             if (!supabase || !id) return;
-            await supabase.from('leads').update({ status: sel.value }).eq('id', id);
+            const { error: err } = await supabase.from('leads').update({ status: sel.value }).eq('id', id);
+            if (err) sel.classList.add('border-danger');
+            else sel.classList.remove('border-danger');
           });
         });
       }
-    }
 
-    function escapeHtml(s: string) {
-      return String(s)
-        .replaceAll('&', '&amp;')
-        .replaceAll('<', '&lt;')
-        .replaceAll('>', '&gt;')
-        .replaceAll('"', '&quot;');
-    }
-
-    logout?.addEventListener('click', async () => {
-      await supabase?.auth.signOut();
-      window.location.href = '/admin/login';
-    });
-
-    // —— محرر الأرقام (حية) ——
-    async function loadSettings() {
-      // قيم افتراضية من ملف البيانات — ثم تُستبدل بقيم Supabase إن وُجدت
-      let v: Record<string, string | number> = {};
-      try {
-        v = JSON.parse(panel?.dataset.defaults ?? '{}');
-      } catch {
-        v = {};
+      // ═══ الأرقام ═══
+      async function loadSettings() {
+        let v: Record<string, string | number> = {};
+        try {
+          v = JSON.parse(panel?.dataset.defaults ?? '{}');
+        } catch {
+          v = {};
+        }
+        if (supabase) {
+          const { data } = await supabase.from('settings').select('value').eq('key', 'stats').maybeSingle();
+          const live = (data?.value ?? null) as Record<string, string | number> | null;
+          if (live) v = { ...v, ...live };
+        }
+        document.querySelectorAll<HTMLInputElement>('[data-stat]').forEach((inp) => {
+          const k = inp.dataset.stat ?? '';
+          if (k in v) inp.value = String(v[k]);
+        });
       }
-      if (supabase) {
-        const { data } = await supabase.from('settings').select('value').eq('key', 'stats').maybeSingle();
-        const live = (data?.value ?? null) as Record<string, string | number> | null;
-        if (live) v = { ...v, ...live };
-      }
-      document.querySelectorAll<HTMLInputElement>('[data-stat]').forEach((inp) => {
-        const k = inp.dataset.stat ?? '';
-        if (k in v) inp.value = String(v[k]);
+
+      document.getElementById('save-stats')?.addEventListener('click', async () => {
+        if (!supabase) return;
+        const value: Record<string, unknown> = {};
+        document.querySelectorAll<HTMLInputElement>('[data-stat]').forEach((inp) => {
+          const k = inp.dataset.stat ?? '';
+          value[k] = inp.type === 'number' ? Number(inp.value) : inp.value;
+        });
+        const st = document.getElementById('stats-status')!;
+        const btn = document.getElementById('save-stats') as HTMLButtonElement;
+        btn.disabled = true;
+        st.textContent = '…';
+        st.className = 'text-sm text-inksoft';
+        const { error } = await supabase
+          .from('settings')
+          .upsert({ key: 'stats', value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+        btn.disabled = false;
+        st.textContent = error ? L.saveErr : L.savedStats;
+        st.className = 'text-sm ' + (error ? 'text-danger' : 'text-success');
       });
-    }
 
-    document.getElementById('save-stats')?.addEventListener('click', async () => {
-      if (!supabase) return;
-      const value: Record<string, unknown> = {};
-      document.querySelectorAll<HTMLInputElement>('[data-stat]').forEach((inp) => {
-        const k = inp.dataset.stat ?? '';
-        value[k] = inp.type === 'number' ? Number(inp.value) : inp.value;
-      });
-      const st = document.getElementById('stats-status')!;
-      st.textContent = '…';
-      st.className = 'ms-3 text-sm text-muted';
-      const { error } = await supabase
-        .from('settings')
-        .upsert({ key: 'stats', value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
-      st.textContent = error ? 'تعذّر الحفظ — حاول مجدداً' : 'حُفظ — الموقع محدّث الآن';
-      st.className = 'ms-3 text-sm ' + (error ? 'text-danger' : 'text-emerald');
-    });
+      // ═══ الحلقات ═══
+      const epSelect = document.getElementById('ep-select') as HTMLSelectElement | null;
+      const epUrl = document.getElementById('ep-url') as HTMLInputElement | null;
+      const epCurrent = document.getElementById('ep-current');
+      let epLinks: Record<string, string> = {};
 
-    // —— محرر روابط الحلقات ——
-    document.getElementById('save-ep')?.addEventListener('click', async () => {
-      if (!supabase) return;
-      const num = (document.getElementById('ep-select') as HTMLSelectElement).value;
-      const youtube = (document.getElementById('ep-url') as HTMLInputElement).value.trim();
-      const st = document.getElementById('ep-status')!;
-      if (!youtube.includes('youtu')) {
-        st.textContent = 'أدخل رابط يوتيوب صالحاً';
-        st.className = 'text-sm text-danger';
-        return;
+      async function loadEpisodeLinks() {
+        if (!supabase) return;
+        const { data } = await supabase.from('episodes').select('num, youtube');
+        epLinks = {};
+        (data ?? []).forEach((r) => {
+          epLinks[String(r.num)] = r.youtube ?? '';
+        });
+        refreshEpCurrent();
       }
-      st.textContent = '…';
-      st.className = 'text-sm text-muted';
-      const { error } = await supabase
-        .from('episodes')
-        .upsert(
-          { num, youtube, type: num === 'playlist' ? 'playlist' : 'episode', updated_at: new Date().toISOString() },
-          { onConflict: 'num' }
-        );
-      st.textContent = error ? 'تعذّر الحفظ — حاول مجدداً' : 'حُفظ — افتح صفحة الحلقات';
-      st.className = 'text-sm ' + (error ? 'text-danger' : 'text-emerald');
-    });
+      function refreshEpCurrent() {
+        const num = epSelect?.value ?? '';
+        const cur = epLinks[num];
+        if (epCurrent) epCurrent.textContent = `${isEn ? 'Current: ' : 'الحالي: '}${cur ? cur : L.none}`;
+        if (epUrl) epUrl.value = cur ?? '';
+      }
+      epSelect?.addEventListener('change', refreshEpCurrent);
 
-    boot();
-    loadSettings();
+      document.getElementById('save-ep')?.addEventListener('click', async () => {
+        if (!supabase || !epSelect || !epUrl) return;
+        const num = epSelect.value;
+        const youtube = epUrl.value.trim();
+        const st = document.getElementById('ep-status')!;
+        if (!/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(youtube)) {
+          st.textContent = L.epInvalid;
+          st.className = 'text-sm text-danger';
+          return;
+        }
+        st.textContent = '…';
+        st.className = 'text-sm text-inksoft';
+        const { error } = await supabase
+          .from('episodes')
+          .upsert(
+            { num, youtube, type: num === 'playlist' ? 'playlist' : 'episode', updated_at: new Date().toISOString() },
+            { onConflict: 'num' }
+          );
+        st.textContent = error ? L.saveErr : L.savedEp;
+        st.className = 'text-sm ' + (error ? 'text-danger' : 'text-success');
+        if (!error) {
+          epLinks[num] = youtube;
+          refreshEpCurrent();
+        }
+      });
+
+      document.getElementById('del-ep')?.addEventListener('click', async () => {
+        if (!supabase || !epSelect) return;
+        const num = epSelect.value;
+        const st = document.getElementById('ep-status')!;
+        st.textContent = '…';
+        st.className = 'text-sm text-inksoft';
+        const { error } = await supabase
+          .from('episodes')
+          .upsert(
+            { num, youtube: '', type: num === 'playlist' ? 'playlist' : 'episode', updated_at: new Date().toISOString() },
+            { onConflict: 'num' }
+          );
+        st.textContent = error ? L.saveErr : L.epDeleted;
+        st.className = 'text-sm ' + (error ? 'text-danger' : 'text-success');
+        if (!error) {
+          epLinks[num] = '';
+          refreshEpCurrent();
+        }
+      });
+      loadEpisodeLinks();
+
+      // ═══ إدارة الريلز ═══
+      type ReelRow = {
+        id: string | number;
+        sc: string;
+        ep: string;
+        title: string;
+        date: string;
+        likes: number;
+        views: number | null;
+        dur: string;
+        featured?: boolean;
+        crown?: boolean;
+        cover?: string | null;
+        showLikes?: boolean;
+        showViews?: boolean;
+      };
+      const reelForm = document.getElementById('reel-form') as HTMLFormElement | null;
+      const reelsList = document.getElementById('reels-list');
+      let editingId: string | null = null;
+
+      function openReelForm(row?: ReelRow) {
+        if (!reelForm) return;
+        reelForm.classList.remove('hidden');
+        (reelForm.querySelector('[name="editId"]') as HTMLInputElement).value = row ? String(row.id) : '';
+        (reelForm.querySelector('[name="title"]') as HTMLInputElement).value = row?.title ?? '';
+        (reelForm.querySelector('[name="sc"]') as HTMLInputElement).value = row?.sc ?? '';
+        (reelForm.querySelector('[name="ep"]') as HTMLSelectElement).value = row?.ep ?? '';
+        (reelForm.querySelector('[name="date"]') as HTMLInputElement).value = row?.date ?? '';
+        (reelForm.querySelector('[name="dur"]') as HTMLInputElement).value = row?.dur ?? '';
+        (reelForm.querySelector('[name="views"]') as HTMLInputElement).value =
+          row?.views == null ? '' : String(row.views);
+        (reelForm.querySelector('[name="likes"]') as HTMLInputElement).value =
+          row?.likes == null ? '' : String(row.likes);
+        (reelForm.querySelector('[name="cover"]') as HTMLInputElement).value = row?.cover ?? '';
+        (reelForm.querySelector('[name="featured"]') as HTMLInputElement).checked = !!row?.featured;
+        (reelForm.querySelector('[name="crown"]') as HTMLInputElement).checked = !!row?.crown;
+        (reelForm.querySelector('[name="showViews"]') as HTMLInputElement).checked = row?.showViews !== false;
+        (reelForm.querySelector('[name="showLikes"]') as HTMLInputElement).checked = row?.showLikes !== false;
+        editingId = row ? String(row.id) : null;
+        (reelForm.querySelector('[name="title"]') as HTMLInputElement).focus();
+      }
+      document.getElementById('reel-new')?.addEventListener('click', () => openReelForm());
+      document.getElementById('reel-cancel')?.addEventListener('click', () => {
+        reelForm?.classList.add('hidden');
+        editingId = null;
+      });
+
+      async function loadReels() {
+        if (!reelsList) return;
+        // المصدر: قاعدة البيانات إن وُجدت صفوف، وإلا بيانات JSON الحقيقية
+        let rows: ReelRow[] = [];
+        let fromDb = false;
+        if (supabase) {
+          const { data } = await supabase
+            .from('reels')
+            .select('id, sc, ep, title, date, likes, views, dur, featured, crown, cover, show_likes, show_views')
+            .order('date', { ascending: false });
+          if (data && data.length > 0) {
+            fromDb = true;
+            rows = data.map((r) => ({
+              id: r.id,
+              sc: r.sc ?? '',
+              ep: r.ep ?? '',
+              title: r.title ?? '',
+              date: r.date ?? '',
+              likes: r.likes ?? 0,
+              views: typeof r.views === 'number' ? r.views : null,
+              dur: r.dur ?? '',
+              featured: r.featured ?? false,
+              crown: r.crown ?? false,
+              cover: r.cover,
+              showLikes: r.show_likes ?? true,
+              showViews: r.show_views ?? true,
+            }));
+          }
+        }
+        if (!fromDb) {
+          try {
+            rows = JSON.parse(panel?.dataset.reels ?? '[]') as ReelRow[];
+          } catch {
+            rows = [];
+          }
+        }
+        if (rows.length === 0) {
+          reelsList.innerHTML = `<p class="p-6 text-center text-inksoft">${escapeHtml(L.empty)}</p>`;
+          return;
+        }
+        reelsList.innerHTML = rows
+          .map(
+            (r) => `
+          <div class="flex flex-wrap items-center justify-between gap-3 py-4" data-reel-id="${escapeHtml(r.id)}">
+            <div class="min-w-0">
+              <p class="font-display font-semibold text-ink">${escapeHtml(r.title)}
+                ${r.crown ? '<span class="text-goldink">★</span>' : ''}
+                ${r.featured ? '<span class="micro ms-2 border border-blue px-1.5 py-0.5 text-blueink">✦</span>' : ''}
+              </p>
+              <p class="mt-1 text-xs text-inksoft" dir="ltr">${escapeHtml(r.date)} · ${escapeHtml(String(r.dur))}s · ${r.views == null ? '—' : fmt.format(r.views)} 👁 · ${fmt.format(r.likes)} ♥ ${r.ep ? '· ep ' + escapeHtml(r.ep) : ''}</p>
+            </div>
+            <div class="flex gap-2">
+              <button data-reel-edit="${escapeHtml(r.id)}" class="border border-line px-3 py-1.5 text-sm text-inksoft transition-colors hover:border-ink hover:text-ink">${escapeHtml(L.edit)}</button>
+              <button data-reel-del="${escapeHtml(r.id)}" class="border border-danger/60 px-3 py-1.5 text-sm text-danger transition-colors hover:bg-danger hover:text-white">${escapeHtml(L.del)}</button>
+            </div>
+          </div>`
+          )
+          .join('');
+        const byId = new Map(rows.map((r) => [String(r.id), r]));
+        reelsList.querySelectorAll<HTMLButtonElement>('[data-reel-edit]').forEach((b) => {
+          b.addEventListener('click', () => openReelForm(byId.get(b.dataset.reelEdit ?? '')));
+        });
+        reelsList.querySelectorAll<HTMLButtonElement>('[data-reel-del]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            const id = b.dataset.reelDel ?? '';
+            if (!id || !supabase) return;
+            if (!window.confirm(L.confirmDelete)) return;
+            const { error } = await supabase.from('reels').delete().eq('id', id);
+            if (!error) loadReels();
+          });
+        });
+      }
+
+      reelForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!supabase) return;
+        const fd = new FormData(reelForm);
+        const st = document.getElementById('reel-form-status')!;
+        const submitBtn = reelForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+        st.textContent = '…';
+        st.className = 'text-sm text-inksoft';
+        const viewsRaw = String(fd.get('views') ?? '').trim();
+        const row = {
+          id: editingId ?? String(Date.now()),
+          sc: String(fd.get('sc') ?? '').trim(),
+          ep: String(fd.get('ep') ?? ''),
+          title: String(fd.get('title') ?? '').trim().slice(0, 120),
+          date: String(fd.get('date') ?? ''),
+          likes: Number(fd.get('likes') ?? 0) || 0,
+          views: viewsRaw === '' ? null : Number(viewsRaw),
+          dur: String(fd.get('dur') ?? '').trim(),
+          featured: fd.get('featured') === 'on',
+          crown: fd.get('crown') === 'on',
+          cover: String(fd.get('cover') ?? '').trim() || null,
+          show_likes: fd.get('showLikes') === 'on',
+          show_views: fd.get('showViews') === 'on',
+          updated_at: new Date().toISOString(),
+        };
+        if (!row.title || !/^\d{4}-\d{2}-\d{2}$/.test(row.date)) {
+          st.textContent = L.saveErr;
+          st.className = 'text-sm text-danger';
+          if (submitBtn) submitBtn.disabled = false;
+          return;
+        }
+        const { error } = await supabase.from('reels').upsert(row, { onConflict: 'id' });
+        if (submitBtn) submitBtn.disabled = false;
+        st.textContent = error ? L.saveErr : L.reelSaved;
+        st.className = 'text-sm ' + (error ? 'text-danger' : 'text-success');
+        if (!error) {
+          reelForm.classList.add('hidden');
+          editingId = null;
+          loadReels();
+        }
+      });
+
+      boot();
+    }
+    document.addEventListener('astro:page-load', initAdmin);
   </script>
 </Base>

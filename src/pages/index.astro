@@ -1,118 +1,130 @@
 ---
 import Base from '../layouts/Base.astro';
-import Pattern from '../components/Pattern.astro';
 import Monogram from '../components/Monogram.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import StatCounter from '../components/StatCounter.astro';
-import ReelCard, { type Reel } from '../components/ReelCard.astro';
-import { dict, href, getLocale } from '../i18n';
+import { dict, href, n, getLocale } from '../i18n';
 import site from '../data/site.json';
 import stats from '../data/stats.json';
 import reelsRaw from '../data/reels.json';
+import type { Reel } from '../components/ReelCard.astro';
 
 const locale = getLocale(Astro.currentLocale);
 const d = dict(locale);
 const reels = reelsRaw as Reel[];
-// الأكثر مشاهدة — بالمشاهدات الحقيقية فقط (لا تقديرات ولا وهم)
+
+// الأكثر مشاهدة — بالمشاهدات الحقيقية الرقمية فقط (المخفية لا تُعرض إطلاقاً)
 const featured = reels
-  .filter((r) => r.views != null)
-  .sort((a, b) => (b.views ?? 0) - (a.views ?? 0))
+  .filter((r) => typeof r.views === 'number' && r.views > 0 && r.showViews !== false)
+  .sort((a, b) => (b.views ?? 0) - (a.views ?? 0) || +new Date(b.date) - +new Date(a.date))
   .slice(0, 3);
 
 const counters = [
-  { value: stats.ig.followers, label: d.home.c1, live: 'igFollowers' },
-  { value: stats.reach, label: d.home.c2, live: 'reach' },
-  { value: stats.topViews, label: d.home.c3, live: 'topViews' },
-  { value: stats.ig.posts, label: d.home.c4, live: 'posts' },
+  { value: stats.ig.followers as number | null, label: d.home.c1, live: 'igFollowers' },
+  { value: stats.reach as number | null, label: d.home.c2, live: 'reach' },
+  { value: stats.topViews as number | null, label: d.home.c3, live: 'topViews' },
+  { value: stats.ig.posts as number | null, label: d.home.c4, live: 'posts' },
 ];
 ---
 
 <Base title={d.meta.home} description={d.hero.desc} locale={locale}>
-  <!-- ═══════════ الهيرو — شبكة غير متناظرة (ضد النمطية) ═══════════ -->
+  <!-- ═══════════ الغلاف — تكوين مجلة غير متناظر ═══════════ -->
   <section class="relative overflow-hidden pt-16">
-    <Pattern opacity={0.05} />
-
-    <!-- شريط جانبي عمودي بنص لاتيني صغير — لمسة تحريرية -->
+    <!-- شريط جانبي عمودي -->
     <div
-      class="pointer-events-none absolute start-6 top-1/2 hidden -translate-y-1/2 lg:block"
+      class="pointer-events-none absolute start-5 top-1/2 hidden -translate-y-1/2 lg:block"
       style="writing-mode: vertical-rl;"
       aria-hidden="true"
     >
-      <span class="smallcaps text-muted/70">Clips · Tlemcen · DZ · Est. 2025</span>
+      <span class="micro text-inksoft/70">Official · Tlemcen DZ · Since 2025</span>
     </div>
 
-    <div class="relative mx-auto max-w-6xl px-4 pb-24 pt-14 sm:px-6 sm:pt-20">
-      <div class="grid items-center gap-12 lg:grid-cols-12">
-        <!-- العمود النصي (أعرض — غير متناظر) -->
-        <div class="lg:col-span-7" data-reveal>
-          <div class="mb-6 flex items-center gap-3">
-            <span class="h-px w-8 bg-gold/50" aria-hidden="true"></span>
-            <span class="smallcaps text-gold">{d.hero.kicker}</span>
-          </div>
+    <!-- حقل هندسي سماوي خلف المونوجرام — لا زخرفة مكررة -->
+    <div class="pointer-events-none absolute end-[-6rem] top-24 hidden h-[34rem] w-[34rem] lg:block" aria-hidden="true">
+      <svg viewBox="0 0 400 400" class="h-full w-full">
+        <rect x="60" y="60" width="280" height="280" fill="#EDF5FA" />
+        <rect x="100" y="100" width="200" height="200" fill="none" stroke="#B9D9EC" stroke-width="1.5" />
+        <rect x="100" y="100" width="200" height="200" fill="none" stroke="#B9D9EC" stroke-width="1.5" transform="rotate(45 200 200)" />
+      </svg>
+    </div>
 
-          <h1 class="font-display text-[clamp(2.75rem,9vw,5.5rem)] leading-[0.95] text-ivory">
-            <span class="mask-line"><span>{d.hero.name}</span></span>
-            <span class="mask-line text-gold"><span>{d.hero.handle}</span></span>
+    <div class="relative mx-auto max-w-6xl px-4 pb-24 pt-12 sm:px-6 sm:pt-16">
+      <!-- سطر Micro علوي -->
+      <div class="mb-10 flex items-center justify-between border-b border-line pb-4" data-reveal>
+        <span class="micro text-inksoft">{d.hero.city}</span>
+        <span class="micro text-inksoft">{d.hero.role}</span>
+      </div>
+
+      <div class="grid items-start gap-10 lg:grid-cols-12">
+        <!-- العمود الطباعي — غير متناظر (7 أعمدة) -->
+        <div class="lg:col-span-7" data-reveal>
+          <p class="mb-6 flex items-center gap-3">
+            <span class="h-px w-10 bg-gold" aria-hidden="true"></span>
+            <span class="micro text-goldink">{d.hero.kicker}</span>
+          </p>
+
+          <h1 class="font-display font-bold leading-[0.98] text-ink">
+            <span class="mask-line text-[clamp(3.2rem,10vw,6.5rem)]"><span>{locale === 'ar' ? 'كريم' : 'KAREEM'}</span></span>
+            <span class="mask-line text-[clamp(2.2rem,6.5vw,4rem)] text-blueink"><span>{d.hero.handle}</span></span>
           </h1>
 
-          <!-- الآية — خط أميري -->
           <p
-            class="mt-8 max-w-lg font-quran text-[clamp(1.25rem,2.6vw,1.75rem)] leading-loose text-ivory/85"
+            class="mt-8 max-w-lg font-quran text-[clamp(1.3rem,2.6vw,1.8rem)] leading-loose text-ink"
             dir="rtl"
           >
             ﴿ {site.verse} ﴾
-            <span class="mt-1 block text-sm text-muted">{site.verseRef}</span>
           </p>
+          <p class="micro mt-1 text-inksoft">{site.verseRef}</p>
 
-          <p class="mt-6 max-w-md text-base leading-relaxed text-muted">{d.hero.desc}</p>
+          <p class="mt-7 max-w-md text-base leading-relaxed text-inksoft">{d.hero.desc}</p>
 
-          <div class="mt-9 flex flex-wrap items-center gap-4">
+          <div class="mt-9 flex flex-wrap items-center gap-6">
             <a
               href={href(locale, '/reels')}
-              class="border border-gold bg-gold px-7 py-3.5 font-medium text-ink transition-colors hover:bg-goldsoft"
+              class="bg-ink px-7 py-3.5 font-medium text-paper transition-colors hover:bg-blueink"
             >
               {d.hero.cta1}
             </a>
-            <a
-              href={href(locale, '/hire')}
-              class="group inline-flex items-center gap-2 px-2 py-3.5 text-gold transition-colors hover:text-goldsoft"
-            >
-              <span class="border-b border-gold/40 pb-0.5 transition-colors group-hover:border-gold">
-                {d.hero.cta2}
-              </span>
-              <span aria-hidden="true">↖</span>
+            <a href={href(locale, '/hire')} class="rule-link font-medium text-ink">
+              {d.hero.cta2} <span aria-hidden="true">↖</span>
+            </a>
+          </div>
+
+          <!-- شارات الحسابات -->
+          <div class="mt-10 flex flex-wrap gap-3">
+            <a href={site.links.instagram} target="_blank" rel="noopener noreferrer"
+              class="micro border border-line bg-white px-4 py-2 text-inksoft transition-colors hover:border-bluedeep hover:text-ink">
+              {d.home.igChip} — @9.bvj ↗
+            </a>
+            <a href={site.links.tiktok} target="_blank" rel="noopener noreferrer"
+              class="micro border border-line bg-white px-4 py-2 text-inksoft transition-colors hover:border-bluedeep hover:text-ink">
+              {d.home.ttChip} — @9.bvj ↗
             </a>
           </div>
         </div>
 
-        <!-- العمود البصري: مونوجرام 300px يُرسم عند التحميل -->
-        <div class="flex justify-center lg:col-span-5 lg:justify-end">
-          <div class="relative scale-90 sm:scale-100">
-            <Monogram size={300} class="opacity-90" draw={true} />
-            <!-- إطار شعري مزاح — تفاصيل يدوية -->
-            <span
-              class="absolute -end-4 -top-4 h-16 w-16 border-t border-e border-gold/40"
-              aria-hidden="true"></span>
-            <span
-              class="absolute -bottom-4 -start-4 h-16 w-16 border-b border-s border-gold/40"
-              aria-hidden="true"></span>
+        <!-- المونوجرام — جزء من التكوين لا صورة بجانب النص -->
+        <div class="relative flex justify-center lg:col-span-5 lg:justify-end lg:pt-16">
+          <div class="relative">
+            <Monogram size={300} draw={true} />
+            <span class="absolute -bottom-5 start-2 micro text-inksoft" aria-hidden="true">9.bvj — Tlemcen</span>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ═══════════ شريط الأرقام — 4 عدّادات حية ═══════════ -->
-  <section class="border-y border-gold/15 bg-surface">
-    <div class="mx-auto grid max-w-6xl grid-cols-2 gap-px px-4 sm:px-6 lg:grid-cols-4">
+  <!-- ═══════════ شريط الأرقام — صف تحريري بخطوط شعرية (لا بطاقات) ═══════════ -->
+  <section class="border-y border-line bg-white">
+    <div class="mx-auto grid max-w-6xl grid-cols-2 divide-line px-4 sm:px-6 lg:grid-cols-4 lg:divide-x lg:divide-x-reverse rtl:lg:divide-x-reverse">
       {
         counters.map((c, i) => (
           <div
             class:list={[
-              'py-10 text-center',
-              i % 2 === 1 ? 'border-s border-gold/10' : '',
-              i >= 2 ? 'border-t border-gold/10 lg:border-t-0' : '',
-              i === 2 ? 'lg:border-s lg:border-gold/10' : '',
+              'border-line py-12',
+              i % 2 === 1 ? 'border-s ps-6' : '',
+              i >= 2 ? 'border-t pt-10 lg:border-t-0 lg:pt-12' : '',
+              i === 2 ? 'lg:border-s lg:ps-6' : '',
             ]}
           >
             <StatCounter value={c.value} label={c.label} locale={locale} live={c.live} />
@@ -122,37 +134,76 @@ const counters = [
     </div>
   </section>
 
-  <!-- ═══════════ الأكثر مشاهدة — حقيقية فقط ═══════════ -->
-  <section class="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+  <!-- ═══════════ الأكثر مشاهدة — قائمة تحريرية مرقمة، الأول أضخم ═══════════ -->
+  <section class="mx-auto max-w-6xl px-4 py-24 sm:px-6">
     <SectionHeading index="01" title={d.home.featuredTitle} sub={d.home.featuredSub} />
-    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {featured.map((reel, i) => <ReelCard reel={reel} locale={locale} index={i} />)}
-    </div>
-    <div class="mt-10 text-center" data-reveal>
-      <a
-        href={href(locale, '/reels')}
-        class="smallcaps border-b border-gold/40 pb-1 text-gold transition-colors hover:border-gold"
-      >
+    <ol class="divide-y divide-line border-y border-line">
+      {
+        featured.map((reel, i) => (
+          <li data-reveal>
+            <a
+              href={site.igReelBase + reel.sc + '/'}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group grid grid-cols-[auto_1fr_auto] items-center gap-5 py-7 sm:gap-8"
+            >
+              <span
+                class:list={[
+                  'font-display font-semibold leading-none text-blue',
+                  i === 0 ? 'text-6xl sm:text-7xl' : 'text-4xl sm:text-5xl',
+                ]}
+              >
+                {n(i + 1, locale).padStart(2, '0')}
+              </span>
+              <span class="min-w-0">
+                <span
+                  class:list={[
+                    'block font-display font-semibold text-ink transition-colors group-hover:text-blueink',
+                    i === 0 ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl',
+                  ]}
+                >
+                  {reel.title}
+                </span>
+                <span class="mt-1 block text-sm text-inksoft">
+                  {n(reel.views ?? 0, locale)} {d.reels.views} · {n(reel.likes, locale)} {d.reels.likes}
+                </span>
+              </span>
+              <span class="text-xl text-inksoft transition-all group-hover:-translate-x-1 group-hover:text-goldink rtl:group-hover:translate-x-1" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="mt-10" data-reveal>
+      <a href={href(locale, '/reels')} class="rule-link font-medium text-ink">
         {d.hero.cta1} ←
       </a>
     </div>
   </section>
 
-  <!-- ═══════════ نداء الإجراء ═══════════ -->
-  <section class="relative overflow-hidden border-t border-gold/15 bg-surface">
-    <Pattern opacity={0.04} />
-    <div class="relative mx-auto max-w-3xl px-4 py-20 text-center sm:px-6" data-reveal>
-      <Monogram size={54} class="mx-auto" />
-      <h2 class="mt-6 font-display text-3xl text-ivory sm:text-4xl">
-        <span class="mask-line"><span>{d.home.ctaTitle}</span></span>
-      </h2>
-      <p class="mx-auto mt-4 max-w-lg text-muted">{d.home.ctaSub}</p>
-      <a
-        href={href(locale, '/hire')}
-        class="mt-8 inline-block border border-gold bg-gold px-8 py-4 font-medium text-ink transition-colors hover:bg-goldsoft"
-      >
-        {d.home.ctaBtn}
-      </a>
+  <!-- ═══════════ دعوة — شريط سماوي تحريري ═══════════ -->
+  <section class="border-t border-line bg-skybg">
+    <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-20 sm:px-6 lg:grid-cols-12" data-reveal>
+      <div class="lg:col-span-8">
+        <h2 class="font-display text-3xl font-semibold leading-snug text-ink sm:text-4xl">
+          <span class="mask-line"><span>{d.home.ctaTitle}</span></span>
+        </h2>
+        <p class="mt-4 max-w-lg leading-relaxed text-inksoft">{d.home.ctaSub}</p>
+        <div class="mt-8 flex flex-wrap items-center gap-6">
+          <a
+            href={href(locale, '/hire')}
+            class="bg-ink px-7 py-3.5 font-medium text-paper transition-colors hover:bg-blueink"
+          >
+            {d.home.ctaBtn}
+          </a>
+          <a href={href(locale, '/reels')} class="rule-link text-sm text-inksoft">
+            {d.home.ctaLink}
+          </a>
+        </div>
+      </div>
+      <div class="hidden justify-end lg:col-span-4 lg:flex" aria-hidden="true">
+        <Monogram size={110} />
+      </div>
     </div>
   </section>
 </Base>

@@ -1,9 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
-import Pattern from '../components/Pattern.astro';
-import Monogram from '../components/Monogram.astro';
+import SectionHeading from '../components/SectionHeading.astro';
 import { dict, getLocale } from '../i18n';
 import { supabaseReady } from '../lib/supabase';
+import site from '../data/site.json';
 
 const locale = getLocale(Astro.currentLocale);
 const d = dict(locale);
@@ -13,159 +13,189 @@ const pageTitle =
     : `${d.hire.title} — ${d.hero.name} | ${d.hero.handle}`;
 const pageDesc =
   locale === 'ar'
-    ? 'اطلب خدمة الكليبينغ — مقاطع دينية مُتقنة لقناتك أو حملتك. يُحفظ عرضك مباشرة ويصلك الرد قريباً.'
-    : 'Request clipping — polished faith-based clips for your channel or campaign. Your brief is saved instantly.';
+    ? 'اطلب خدمة الكليبينغ — مقاطع دينية وإيمانية بإتقان. يُحفظ عرضك مباشرة ويصلك الرد قريباً.'
+    : 'Request clipping — polished faith-based clips. Your brief is saved instantly.';
 ---
 
 <Base title={pageTitle} description={pageDesc} locale={locale}>
-  <section class="relative overflow-hidden">
-    <Pattern opacity={0.04} />
-    <div class="relative mx-auto max-w-3xl px-4 pb-24 pt-28 sm:px-6">
-      <div class="mb-10 text-center" data-reveal>
-        <Monogram size={56} class="mx-auto" />
-        <h1 class="mt-6 font-display text-4xl text-ivory sm:text-5xl">
-          <span class="mask-line"><span>{d.hire.title}</span></span>
-        </h1>
-        <p class="mx-auto mt-4 max-w-lg text-muted">{d.hire.sub}</p>
-        <p class="mx-auto mt-3 inline-block border border-gold/30 px-4 py-2 text-xs text-gold">
+  <section class="mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-6">
+    <SectionHeading index="09" title={d.hire.title} sub={d.hire.sub} />
+
+    <div class="grid gap-12 lg:grid-cols-12">
+      <!-- عمود الشرح — كيف نعمل -->
+      <aside class="lg:col-span-5" data-reveal>
+        <div class="border border-line bg-skysoft p-8">
+          <h2 class="font-display text-xl font-semibold text-ink">{d.hire.asideTitle}</h2>
+          <ol class="mt-6 space-y-5">
+            {
+              [d.hire.a1, d.hire.a2, d.hire.a3].map((step, i) => (
+                <li class="flex gap-4">
+                  <span class="font-display text-lg font-semibold text-goldink">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="text-sm leading-relaxed text-inksoft">{step}</span>
+                </li>
+              ))
+            }
+          </ol>
+          <div class="mt-8 border-t border-blue pt-6">
+            <p class="micro text-inksoft">{d.hire.asideIg}</p>
+            <a
+              href={site.links.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="rule-link mt-2 font-display text-lg font-semibold text-ink"
+            >
+              @9.bvj ↗
+            </a>
+          </div>
+        </div>
+        <p class="mt-6 border-s-2 border-gold ps-4 text-sm leading-relaxed text-inksoft">
           {d.hire.note}
         </p>
+      </aside>
+
+      <!-- النموذج -->
+      <div class="lg:col-span-7" data-reveal>
+        <!--
+          النموذج → جدول leads في Supabase (RLS: إدراج عام مضبوط — قراءة للأدمن فقط)
+          حماية: Honeypot + تحقق حقول + منع إرسال مكرر
+        -->
+        <form
+          id="hire-form"
+          class="border border-line bg-white p-6 sm:p-8"
+          novalidate
+          data-ready={supabaseReady ? '1' : '0'}
+          data-msg-ok={d.hire.ok}
+          data-msg-err={d.hire.err}
+          data-msg-sending={d.hire.sending}
+          data-msg-required={d.hire.errRequired}
+        >
+          <div class="grid gap-5 sm:grid-cols-2">
+            <label class="block">
+              <span class="micro mb-2 block text-inksoft">{d.hire.name} *</span>
+              <input name="name" required minlength="2" maxlength="200" autocomplete="name" class="field" />
+            </label>
+            <label class="block">
+              <span class="micro mb-2 block text-inksoft">{d.hire.contact} *</span>
+              <input name="contact" required minlength="4" maxlength="200" autocomplete="email" placeholder="email@… / +213…" class="field" />
+            </label>
+            <label class="block">
+              <span class="micro mb-2 block text-inksoft">{d.hire.source}</span>
+              <input name="source" maxlength="200" placeholder={locale === 'ar' ? 'إنستغرام، توصية…' : 'Instagram, referral…'} class="field" />
+            </label>
+            <label class="block">
+              <span class="micro mb-2 block text-inksoft">{d.hire.budget}</span>
+              <input name="budget" maxlength="100" placeholder="100 – 500 $" class="field" />
+            </label>
+          </div>
+
+          <label class="mt-5 block">
+            <span class="micro mb-2 block text-inksoft">{d.hire.message} *</span>
+            <textarea name="message" required minlength="10" maxlength="4000" rows="6" class="field"></textarea>
+          </label>
+
+          <!-- Honeypot ضد السبام — مخفي عن البشر -->
+          <div class="hidden" aria-hidden="true">
+            <label>
+              Company
+              <input type="text" name="company" tabindex="-1" autocomplete="off" />
+            </label>
+          </div>
+
+          <div class="mt-7 flex flex-wrap items-center gap-5">
+            <button
+              type="submit"
+              id="hire-submit"
+              class="bg-ink px-8 py-3.5 font-medium text-paper transition-colors hover:bg-blueink disabled:opacity-60"
+            >
+              {d.hire.submit}
+            </button>
+            <p id="hire-status" class="text-sm" role="status" aria-live="polite"></p>
+          </div>
+
+          {
+            !supabaseReady && (
+              <p class="mt-5 border-t border-line pt-4 text-xs text-inksoft">
+                {locale === 'ar'
+                  ? 'وضع تجريبي: لم تُضبط مفاتيح Supabase بعد — راسلني مباشرة على إنستغرام @9.bvj.'
+                  : 'Demo mode: Supabase keys are not configured yet — DM me on Instagram @9.bvj.'}
+              </p>
+            )
+          }
+        </form>
       </div>
-
-      <!--
-        النموذج → جدول leads في Supabase (RLS: إدراج عام، قراءة للأدمن فقط)
-        بدون متغيرات البيئة: تظهر رسالة خطأ واضحة (يراسل على إنستغرام)
-      -->
-      <form
-        id="hire-form"
-        class="border border-gold/20 bg-surface p-6 sm:p-8"
-        data-reveal
-        novalidate
-        data-ready={supabaseReady ? '1' : '0'}
-        data-msg-ok={d.hire.ok}
-        data-msg-err={d.hire.err}
-        data-msg-sending={d.hire.sending}
-      >
-        <div class="grid gap-5 sm:grid-cols-2">
-          <label class="block">
-            <span class="smallcaps mb-2 block text-muted">{d.hire.name} *</span>
-            <input
-              name="name"
-              required
-              autocomplete="name"
-              class="w-full border border-gold/25 bg-ink px-4 py-3 text-ivory outline-none transition-colors focus:border-gold"
-            />
-          </label>
-          <label class="block">
-            <span class="smallcaps mb-2 block text-muted">{d.hire.contact} *</span>
-            <input
-              name="contact"
-              required
-              autocomplete="email"
-              placeholder="email@… / +213…"
-              class="w-full border border-gold/25 bg-ink px-4 py-3 text-ivory outline-none transition-colors focus:border-gold"
-            />
-          </label>
-          <label class="block">
-            <span class="smallcaps mb-2 block text-muted">{d.hire.source}</span>
-            <input
-              name="source"
-              placeholder={locale === 'ar' ? 'إنستغرام، توصية…' : 'Instagram, referral…'}
-              class="w-full border border-gold/25 bg-ink px-4 py-3 text-ivory outline-none transition-colors focus:border-gold"
-            />
-          </label>
-          <label class="block">
-            <span class="smallcaps mb-2 block text-muted">{d.hire.budget}</span>
-            <input
-              name="budget"
-              placeholder="100 – 500 $"
-              class="w-full border border-gold/25 bg-ink px-4 py-3 text-ivory outline-none transition-colors focus:border-gold"
-            />
-          </label>
-        </div>
-
-        <label class="mt-5 block">
-          <span class="smallcaps mb-2 block text-muted">{d.hire.message} *</span>
-          <textarea
-            name="message"
-            required
-            rows="5"
-            class="w-full border border-gold/25 bg-ink px-4 py-3 text-ivory outline-none transition-colors focus:border-gold"
-          ></textarea>
-        </label>
-
-        <!-- honeypot ضد السبام — مخفي عن البشر -->
-        <div class="hidden" aria-hidden="true">
-          <label>
-            Company
-            <input type="text" name="company" tabindex="-1" autocomplete="off" />
-          </label>
-        </div>
-
-        <div class="mt-6 flex flex-wrap items-center gap-4">
-          <button
-            type="submit"
-            id="hire-submit"
-            class="border border-gold bg-gold px-8 py-3.5 font-medium text-ink transition-colors hover:bg-goldsoft disabled:opacity-60"
-          >
-            {d.hire.submit}
-          </button>
-          <p id="hire-status" class="text-sm" role="status" aria-live="polite"></p>
-        </div>
-
-        {
-          !supabaseReady && (
-            <p class="mt-4 border-t border-gold/15 pt-4 text-xs text-muted">
-              {locale === 'ar'
-                ? 'وضع تجريبي: لم تُضبط مفاتيح Supabase بعد — أرسل العرض عبر رسالة مباشرة على إنستغرام @9.bvj.'
-                : 'Demo mode: Supabase keys are not configured yet — send your brief via DM on Instagram @9.bvj.'}
-            </p>
-          )
-        }
-      </form>
     </div>
   </section>
 
   <script>
     import { supabase } from '../lib/supabase';
 
-    const form = document.getElementById('hire-form') as HTMLFormElement | null;
-    const status = document.getElementById('hire-status');
-    const btn = document.getElementById('hire-submit') as HTMLButtonElement | null;
-    if (form && status && btn) {
-      const ready = form.dataset.ready === '1';
+    function initHire() {
+      const form = document.getElementById('hire-form') as HTMLFormElement | null;
+      const status = document.getElementById('hire-status');
+      const btn = document.getElementById('hire-submit') as HTMLButtonElement | null;
+      if (!form || !status || !btn || form.dataset.bound) return;
+      form.dataset.bound = '1';
+      let sending = false; // منع الإرسال المكرر
+
+      const setInvalid = (el: HTMLInputElement | HTMLTextAreaElement, bad: boolean) => {
+        el.setAttribute('aria-invalid', bad ? 'true' : 'false');
+      };
+
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!ready || !supabase) {
+        if (sending) return;
+        // Honeypot — سبام: تجاهل صامت
+        const fd = new FormData(form);
+        if (fd.get('company')) return;
+
+        // تحقق الحقول المطلوبة برسالة واضحة
+        const required = ['name', 'contact', 'message'] as const;
+        let invalid = false;
+        required.forEach((key) => {
+          const el = form.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${key}"]`);
+          if (!el) return;
+          const bad = el.value.trim().length < (key === 'message' ? 10 : 2);
+          setInvalid(el, bad);
+          if (bad) invalid = true;
+        });
+        if (invalid) {
+          status.textContent = form.dataset.msgRequired ?? '';
+          status.className = 'text-sm text-danger';
+          return;
+        }
+
+        if (form.dataset.ready !== '1' || !supabase) {
           status.textContent = form.dataset.msgErr ?? '';
           status.className = 'text-sm text-danger';
           return;
         }
-        const fd = new FormData(form);
-        if (fd.get('company')) return; // honeypot — سبام
+
+        sending = true;
         btn.disabled = true;
         status.textContent = form.dataset.msgSending ?? '';
-        status.className = 'text-sm text-muted';
+        status.className = 'text-sm text-inksoft';
 
         try {
           const { error } = await supabase.from('leads').insert({
-            name: String(fd.get('name') ?? '').slice(0, 200),
-            contact: String(fd.get('contact') ?? '').slice(0, 200),
-            source: String(fd.get('source') ?? '').slice(0, 200),
-            budget: String(fd.get('budget') ?? '').slice(0, 100),
-            message: String(fd.get('message') ?? '').slice(0, 4000),
+            name: String(fd.get('name') ?? '').trim().slice(0, 200),
+            contact: String(fd.get('contact') ?? '').trim().slice(0, 200),
+            source: String(fd.get('source') ?? '').trim().slice(0, 200),
+            budget: String(fd.get('budget') ?? '').trim().slice(0, 100),
+            message: String(fd.get('message') ?? '').trim().slice(0, 4000),
           });
           if (error) throw error;
           status.textContent = form.dataset.msgOk ?? '';
-          status.className = 'text-sm text-emerald';
+          status.className = 'text-sm text-success';
           form.reset();
         } catch {
           status.textContent = form.dataset.msgErr ?? '';
           status.className = 'text-sm text-danger';
         } finally {
+          sending = false;
           btn.disabled = false;
         }
       });
     }
+    document.addEventListener('astro:page-load', initHire);
   </script>
 </Base>

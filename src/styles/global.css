@@ -1,28 +1,36 @@
 @import "tailwindcss";
 
 /* ============================================================
-   نظام التصميم — «نور وذهب» (docs/DESIGN.md)
-   لا تدرّجات بنفسجية · لا زجاج · لا توهج — حبر + ذهب عتيق فقط
+   9.bvj — Design System v3 «سماء وحبر» Sky & Ink
+   Light Editorial Luxury × Swiss Modernism × Contemporary Identity
+   خلفية فاتحة · حبر عميق · سماء زرقاء توقيع الهوية · ذهب مساعد
    ============================================================ */
 @theme {
-  --color-ink: #0a0a0c;
-  --color-surface: #131317;
-  --color-surface2: #1b1b21;
-  --color-gold: #c9a24b;
-  --color-goldsoft: #e8c97a;
-  --color-ivory: #efe9db;
-  --color-muted: #9a9488;
-  --color-emerald: #1f6f5c;
-  --color-danger: #b4453c;
+  --color-paper: #f7f8f6; /* الخلفية الأساسية */
+  --color-skybg: #dcecf6; /* خلفية ثانوية سماوية */
+  --color-skysoft: #edf5fa; /* غسيل سماوي أفتح */
+  --color-blue: #b9d9ec; /* الأزرق التوقيعي */
+  --color-bluedeep: #7faec9; /* أزرق أعمق للتفاعلات */
+  --color-ink: #172b3a; /* الحبر العميق — النص الأساسي */
+  --color-inksoft: #526675; /* النص الثانوي */
+  --color-gold: #b89a62; /* الذهب المكتوم — مساعد (حدود وزخرفة) */
+  --color-goldsoft: #d3bd90; /* ذهب أفتح */
+  --color-goldink: #7d6234; /* ذهب نصي — تباين AA على الفاتح */
+  --color-blueink: #33607d; /* أزرق نصي — تباين AA على الفاتح */
+  --color-stone: #e9e5dc; /* الحجر الدافئ */
+  --color-line: #d8e1e7; /* الخطوط الشعرية */
+  --color-white: #ffffff;
+  --color-danger: #a8433a;
+  --color-success: #1f6f5c;
 
-  --font-display: "Reem Kufi", "Tajawal", sans-serif;
-  --font-body: "Tajawal", system-ui, sans-serif;
+  --font-display: "Alexandria", "IBM Plex Sans Arabic", sans-serif;
+  --font-body: "IBM Plex Sans Arabic", system-ui, sans-serif;
   --font-quran: "Amiri", "Times New Roman", serif;
 }
 
 html {
-  background-color: var(--color-ink);
-  color: var(--color-ivory);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-body);
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
@@ -31,57 +39,54 @@ html {
 body {
   min-height: 100dvh;
   overflow-x: hidden;
-  /* حبيبات ورقية خفيفة — إحساس مطبوعة حرفية (ضد النمطية) */
   position: relative;
 }
+
+/* حبيبات ورقية خفيفة جداً — إحساس مطبوعة راقية (لا تؤثر على نظافة التصميم) */
 body::after {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 9999;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.022;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 ::selection {
-  background: var(--color-gold);
+  background: var(--color-blue);
   color: var(--color-ink);
 }
 
-/* شريط تمرير مخصص — رفيع ذهبي */
+/* شريط تمرير رفيع بهدوء الهوية */
 html {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-gold) var(--color-ink);
+  scrollbar-color: var(--color-bluedeep) transparent;
 }
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--color-ink);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-gold);
-  border: 2px solid var(--color-ink);
+  background: #c6d4dd;
   border-radius: 0;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-goldsoft);
+  background: var(--color-bluedeep);
 }
 
-/* تركيز مرئي للوحة المفاتيح (إمكانية وصول) */
 :focus-visible {
-  outline: 2px solid var(--color-gold);
+  outline: 2px solid var(--color-bluedeep);
   outline-offset: 2px;
 }
 
-/* ── ظهور هادئ عند التمرير ──────────────────────────────────
-   المحتوى مرئي بدون JS: الإخفاء يعمل فقط عندما يضيف السكربت
-   كلاس js على <html> (تحسين تدريجي — الحركة ليست شرطاً للقراءة) */
+/* ── ظهور هادئ عند التمرير — المحتوى مرئي دائماً بدون JS ── */
 .js [data-reveal] {
   opacity: 0;
-  transform: translateY(16px);
+  transform: translateY(18px);
   transition:
     opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
@@ -92,19 +97,19 @@ html {
   transform: none;
 }
 
-/* ── كشف العناوين من خلف قناع ─────────────────────────────── */
+/* ── كشف العناوين من خلف قناع ── */
 .mask-line {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.12em; /* مساحة لذيل الحروف العربية */
-  margin-bottom: -0.12em;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
 }
 .mask-line > span {
   display: block;
 }
 .js .mask-line > span {
   transform: translateY(115%);
-  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: var(--reveal-delay, 0s);
 }
 .js .is-visible .mask-line > span,
@@ -112,34 +117,35 @@ html {
   transform: translateY(0);
 }
 
-/* ── ختم مطبعة لرقم القسم (إطار مزدوج + ميول -2deg) ───────── */
-.stamp {
+/* ── ترقيم فني للأقسام — ختم هندسي مائل ── */
+.section-index {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 3.25rem;
-  padding: 0.35rem 0.6rem;
-  border: 1.5px solid var(--color-gold);
-  outline: 1px solid color-mix(in oklab, var(--color-gold) 55%, transparent);
+  min-width: 3rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--color-ink);
+  outline: 1px solid color-mix(in oklab, var(--color-gold) 70%, transparent);
   outline-offset: 3px;
   transform: rotate(-2deg);
   font-family: var(--font-display);
-  color: var(--color-gold);
-  background: color-mix(in oklab, var(--color-gold) 6%, transparent);
+  font-weight: 500;
+  color: var(--color-ink);
+  background: var(--color-white);
 }
 
-/* ── رسم المونوجرام عند أول تحميل ─────────────────────────── */
+/* ── رسم المونوجرام عند أول تحميل ── */
 .monogram-draw .mono-rect {
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
   animation: mono-draw 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 .monogram-draw .mono-rect-2 {
-  animation-delay: 0.35s;
+  animation-delay: 0.3s;
 }
 .monogram-draw .mono-num {
   opacity: 0;
-  animation: mono-fade 0.6s ease 1.5s forwards;
+  animation: mono-fade 0.6s ease 1.45s forwards;
 }
 @keyframes mono-draw {
   to {
@@ -152,7 +158,7 @@ html {
   }
 }
 
-/* ── خط ذهبي يُرسم تحت الأرقام العملاقة ───────────────────── */
+/* ── خط ذهبي يُرسم تحت الأرقام التحريرية الكبيرة ── */
 .gold-line {
   display: block;
   height: 2px;
@@ -167,7 +173,7 @@ html {
   transform: scaleX(1);
 }
 
-/* ── شريط جريدة متحرك فوق الفوتر ──────────────────────────── */
+/* ── شريط Marquee هادئ قبل الفوتر ── */
 .marquee {
   overflow: hidden;
   white-space: nowrap;
@@ -175,9 +181,9 @@ html {
 .marquee-track {
   display: inline-flex;
   align-items: center;
-  gap: 2.5rem;
-  padding-inline-end: 2.5rem;
-  animation: marquee 36s linear infinite;
+  gap: 3rem;
+  padding-inline-end: 3rem;
+  animation: marquee 40s linear infinite;
   will-change: transform;
 }
 .marquee:hover .marquee-track {
@@ -192,34 +198,108 @@ html {
   }
 }
 
-/* ── أغلفة الريلز: طبقة ذهبية + تشبّع يعود عند المرور ───── */
-.cover-gold {
-  mix-blend-mode: soft-light;
-  background: linear-gradient(160deg, #c9a24b 0%, #e8c97a 55%, #8a6d2f 100%);
+/* ── روابط تحريرية بخط سفلي يُرسم عند المرور ── */
+.rule-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
 }
-.cover-img {
-  filter: saturate(0.82);
-  transition:
-    filter 0.5s ease,
-    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+.rule-link::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: -3px;
+  height: 1px;
+  width: 100%;
+  background: var(--color-gold);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.group:hover .cover-img {
-  filter: saturate(1.15);
+.rule-link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
 }
 
-/* خط ذهبي رفيع — عنصر تحريري متكرر */
-.hairline {
-  border-color: color-mix(in oklab, var(--color-gold) 28%, transparent);
+/* ── روابط Nav — حالة نشطة بخط ذهبي ── */
+.nav-link {
+  position: relative;
+  padding: 0.35rem 0.15rem;
+  color: var(--color-inksoft);
+  transition: color 0.25s ease;
+}
+.nav-link:hover {
+  color: var(--color-ink);
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -2px;
+  height: 2px;
+  background: var(--color-gold);
+  transform: scaleX(0);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-link:hover::after,
+.nav-link[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+.nav-link[aria-current="page"] {
+  color: var(--color-ink);
+  font-weight: 600;
 }
 
-/* عناوين small-caps لاتينية (صفوف الإحصاءات) */
-.smallcaps {
-  font-size: 0.7rem;
-  letter-spacing: 0.22em;
+/* ── Micro typography — أحرف لاتينية صغيرة متباعدة ── */
+.micro {
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
+  font-weight: 500;
 }
 
-/* ── احترام prefers-reduced-motion: إيقاف كل الحركة ───────── */
+/* ── حقول النماذج ── */
+.field {
+  width: 100%;
+  border: 1px solid var(--color-line);
+  background: var(--color-white);
+  padding: 0.8rem 1rem;
+  color: var(--color-ink);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.field::placeholder {
+  color: #9aa9b3;
+}
+.field:focus {
+  outline: none;
+  border-color: var(--color-bluedeep);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-blue) 45%, transparent);
+}
+.field[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+/* ── انتقالات الصفحات (View Transitions) — تلاشٍ مدروس ── */
+::view-transition-old(root) {
+  animation: vt-out 0.22s ease both;
+}
+::view-transition-new(root) {
+  animation: vt-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ── احترام prefers-reduced-motion: إيقاف كل الحركة ── */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -246,6 +326,10 @@ html {
     transition: none;
   }
   .marquee-track {
+    animation: none;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
     animation: none;
   }
   *,

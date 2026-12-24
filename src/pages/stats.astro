@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import StatCounter from '../components/StatCounter.astro';
-import ReelCard, { type Reel } from '../components/ReelCard.astro';
+import { type Reel } from '../components/ReelCard.astro';
 import { dict, href, n, getLocale } from '../i18n';
 import stats from '../data/stats.json';
 import reelsRaw from '../data/reels.json';
@@ -10,11 +10,12 @@ import reelsRaw from '../data/reels.json';
 const locale = getLocale(Astro.currentLocale);
 const d = dict(locale);
 const reels = reelsRaw as Reel[];
-// أفضل الأعمال — بالمشاهدات الحقيقية فقط (المخفية لا تُقدَّر)
+// أفضل الأعمال — بالمشاهدات الحقيقية الرقمية فقط
 const best = [...reels]
-  .filter((r) => r.views != null)
-  .sort((a, b) => (b.views ?? 0) - (a.views ?? 0))
+  .filter((r) => typeof r.views === 'number' && r.views > 0 && r.showViews !== false)
+  .sort((a, b) => (b.views ?? 0) - (a.views ?? 0) || +new Date(b.date) - +new Date(a.date))
   .slice(0, 3);
+const erAvailable = typeof stats.ig.er === 'number' && Number.isFinite(stats.ig.er);
 const pageTitle =
   locale === 'ar'
     ? `أرقامي — ${d.hero.name} | ${d.hero.handle}`
@@ -25,60 +26,95 @@ const pageTitle =
   <section class="mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-6">
     <SectionHeading index="07" title={d.stats.title} sub={d.stats.sub} />
 
-    <!-- أربعة أرقام عملاقة بخط أميري + خط ذهبي يُرسم تحتها -->
-    <div class="grid grid-cols-2 gap-x-6 gap-y-12 border-y border-gold/15 py-14 lg:grid-cols-4" data-reveal>
-      <StatCounter giant value={stats.ig.followers} label={d.stats.ig} locale={locale} live="igFollowers" />
-      <StatCounter giant value={stats.tt.followers} label={d.stats.tt} locale={locale} live="ttFollowers" />
-      <StatCounter giant value={stats.reach} label={d.stats.reach} locale={locale} live="reach" />
-      <StatCounter giant value={stats.topViews} label={d.stats.topViews} locale={locale} live="topViews" />
+    <!-- لوحة الأرقام التحريرية — أربعة أرقام ضخمة بخطوط شعرية -->
+    <div class="grid grid-cols-2 border-y border-line bg-white lg:grid-cols-4" data-reveal>
+      <div class="border-b border-line p-8 lg:border-b-0 lg:border-e lg:ps-0">
+        <StatCounter giant value={stats.ig.followers as number | null} label={d.stats.ig} locale={locale} live="igFollowers" />
+      </div>
+      <div class="border-b border-line p-8 lg:border-b-0 lg:border-e">
+        <StatCounter giant value={stats.tt.followers as number | null} label={d.stats.tt} locale={locale} live="ttFollowers" />
+      </div>
+      <div class="border-line p-8 lg:border-e">
+        <StatCounter giant value={stats.reach as number | null} label={d.stats.reach} locale={locale} live="reach" />
+      </div>
+      <div class="p-8 lg:pe-0">
+        <StatCounter giant value={stats.topViews as number | null} label={d.stats.topViews} locale={locale} live="topViews" />
+      </div>
     </div>
+    <p class="micro mt-3 text-inksoft" data-reveal>※ {d.stats.reachNote}</p>
 
-    <!-- بطاقات المنصات + معدل التفاعل -->
-    <div class="mt-12 grid gap-6 sm:grid-cols-3">
+    <!-- المنصات + التفاعل — صفوف تحريرية -->
+    <div class="mt-16 grid gap-px border border-line bg-line sm:grid-cols-3" data-reveal>
       {
         stats.platforms.map((p) => (
-          <div class="border border-gold/15 bg-surface p-6" data-reveal>
-            <p class="smallcaps text-gold">{p.name}</p>
-            <p class="mt-3 font-display text-3xl text-ivory">
-              <span data-live={p.name === 'Instagram' ? 'igFollowers' : 'ttFollowers'}>
-                {n(p.value, locale)}
+          <div class="bg-white p-7">
+            <p class="micro text-goldink">{p.name}</p>
+            <p class="mt-3 font-display text-3xl font-semibold text-ink">
+              <span data-live={p.name === 'Instagram' ? 'igFollowers' : 'ttFollowers'} data-unavailable="false">
+                {typeof p.value === 'number' ? n(p.value, locale) : '—'}
               </span>
             </p>
-            <p class="mt-1 text-sm text-muted">
-              {locale === 'ar' ? p.unit : p.unitEn} · {p.handle}
+            <p class="mt-1.5 text-sm text-inksoft">
+              {typeof p.value === 'number' ? `${locale === 'ar' ? p.unit : p.unitEn} · ${p.handle}` : d.stats.unavailable}
             </p>
           </div>
         ))
       }
-      <div class="border border-gold/15 bg-surface p-6" data-reveal>
-        <p class="smallcaps text-gold">{d.stats.er}</p>
-        <p class="mt-3 font-display text-3xl text-ivory">{n(stats.ig.er, locale)}%</p>
-        <p class="mt-1 text-sm text-muted">{d.stats.erNote}</p>
+      <div class="bg-white p-7">
+        <p class="micro text-goldink">{d.stats.er}</p>
+        <p class="mt-3 font-display text-3xl font-semibold text-ink">
+          <span data-live="er" data-raw="true">{erAvailable ? `${n(stats.ig.er, locale)}%` : '—'}</span>
+        </p>
+        <p class="mt-1.5 text-sm text-inksoft">{erAvailable ? d.stats.erNote : d.stats.unavailable}</p>
       </div>
     </div>
 
-    <!-- أفضل الأعمال — ترتيب المشاهدات الحقيقية -->
-    <div class="mt-20">
-      <SectionHeading index="08" title={d.stats.best} />
-      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {best.map((reel, i) => <ReelCard reel={reel} locale={locale} index={i} />)}
-      </div>
+    <!-- أفضل الأعمال — قائمة مرقمة -->
+    <div class="mt-24">
+      <SectionHeading index="08" title={d.stats.best} sub={d.stats.bestSub} />
+      <ol class="divide-y divide-line border-y border-line">
+        {
+          best.map((reel, i) => (
+            <li data-reveal>
+              <a
+                href={`https://www.instagram.com/reel/${reel.sc}/`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group grid grid-cols-[auto_1fr_auto] items-center gap-5 py-6 sm:gap-8"
+              >
+                <span class="font-display text-4xl font-semibold leading-none text-blue sm:text-5xl">
+                  {n(i + 1, locale).padStart(2, '0')}
+                </span>
+                <span class="min-w-0">
+                  <span class="block font-display text-xl font-semibold text-ink transition-colors group-hover:text-blueink sm:text-2xl">
+                    {reel.title}
+                  </span>
+                  <span class="mt-1 block text-sm text-inksoft">{reel.date} · {reel.dur}″</span>
+                </span>
+                <span class="text-end">
+                  <span class="block font-display text-xl font-semibold text-ink sm:text-2xl">
+                    {n(reel.views ?? 0, locale)}
+                  </span>
+                  <span class="micro block text-inksoft">{d.reels.views}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
     </div>
 
-    <!-- تاريخ آخر تحديث + تواصل -->
-    <div
-      class="mt-16 flex flex-col items-center justify-between gap-6 border border-gold/30 bg-surface p-8 sm:flex-row"
-      data-reveal
-    >
+    <!-- آخر تحديث + تواصل -->
+    <div class="mt-20 flex flex-col items-start justify-between gap-6 border border-blue bg-skysoft p-8 sm:flex-row sm:items-center" data-reveal>
       <div>
-        <h2 class="font-display text-2xl text-ivory">{d.stats.contact}</h2>
-        <p class="mt-2 text-sm text-muted">
-          {d.stats.updated}: <span class="text-gold" data-live="updated">{stats.updated}</span>
+        <h2 class="font-display text-2xl font-semibold text-ink">{d.stats.contact}</h2>
+        <p class="mt-2 text-sm text-inksoft">
+          {d.stats.updated}: <span class="font-medium text-goldink" data-live="updated">{stats.updated}</span>
         </p>
       </div>
       <a
         href={href(locale, '/hire')}
-        class="border border-gold bg-gold px-7 py-3.5 font-medium text-ink transition-colors hover:bg-goldsoft"
+        class="bg-ink px-7 py-3.5 font-medium text-paper transition-colors hover:bg-blueink"
       >
         {d.nav.hire}
       </a>

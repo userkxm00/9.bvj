@@ -9,7 +9,6 @@ const { locale } = Astro.props;
 const d = dict(locale);
 const other = otherLocale(locale);
 const path = Astro.url.pathname;
-// مسار الصفحة الحالي بدون بادئة اللغة (لتغيير اللغة بنفس الصفحة)
 const base = path.startsWith('/en') ? path.slice(3) || '/' : path;
 
 const links = [
@@ -25,28 +24,25 @@ const isActive = (to: string) => (to === '/' ? base === '/' : base === to);
 
 <header
   id="site-nav"
-  class="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-[background-color,border-color] duration-300"
+  class="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-[background-color,border-color,box-shadow] duration-300"
 >
   <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-    <a href={href(locale, '/')} class="flex items-center gap-2.5" aria-label={d.common.kareem}>
+    <a href={href(locale, '/')} class="group flex items-center gap-2.5" aria-label={d.common.kareem}>
       <Monogram size={34} />
-      <span class="font-display text-lg tracking-wide text-ivory">
+      <span class="font-display text-lg font-semibold tracking-wide text-ink">
         {locale === 'ar' ? 'كريم' : 'KAREEM'}
-        <span class="text-gold">.</span>
+        <span class="text-goldink">.</span>
       </span>
     </a>
 
     <!-- سطح المكتب -->
-    <nav class="hidden items-center gap-1 md:flex" aria-label="Main">
+    <nav class="hidden items-center gap-5 md:flex" aria-label={locale === 'ar' ? 'التنقل الرئيسي' : 'Main navigation'}>
       {
         links.map((l) => (
           <a
             href={href(locale, l.to)}
             aria-current={isActive(l.to) ? 'page' : undefined}
-            class:list={[
-              'rounded-sm px-3 py-2 text-sm transition-colors hover:text-ivory',
-              isActive(l.to) ? 'text-gold' : 'text-muted',
-            ]}
+            class="nav-link text-sm"
           >
             {d.nav[l.key]}
           </a>
@@ -56,18 +52,19 @@ const isActive = (to: string) => (to === '/' ? base === '/' : base === to);
         href={href(locale, '/hire')}
         aria-current={isActive('/hire') ? 'page' : undefined}
         class:list={[
-          'ms-2 rounded-sm border px-4 py-2 text-sm transition-colors',
+          'px-4 py-2 text-sm font-medium transition-colors',
           isActive('/hire')
-            ? 'border-gold bg-gold text-ink'
-            : 'border-gold/60 text-gold hover:bg-gold hover:text-ink',
+            ? 'bg-ink text-paper'
+            : 'border border-ink text-ink hover:bg-ink hover:text-paper',
         ]}
       >
         {d.nav.hire}
       </a>
       <a
         href={href(other, base)}
-        class="ms-2 px-2 py-2 text-sm text-muted transition-colors hover:text-gold"
+        class="nav-link text-sm"
         hreflang={other}
+        aria-label={other === 'en' ? 'Switch to English' : 'التبديل إلى العربية'}
       >
         {other === 'en' ? 'EN' : 'ع'}
       </a>
@@ -76,23 +73,22 @@ const isActive = (to: string) => (to === '/' ? base === '/' : base === to);
     <!-- الجوال -->
     <details class="relative md:hidden">
       <summary
-        class="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-sm border border-gold/40"
-        aria-label="Menu"
+        class="flex h-10 w-10 cursor-pointer list-none items-center justify-center border border-line bg-white"
+        aria-label={d.nav.menu}
       >
-        <span class="sr-only">Menu</span>
         <svg width="18" height="14" viewBox="0 0 18 14" fill="none" aria-hidden="true">
-          <path d="M0 1h18M0 7h18M0 13h18" stroke="#c9a24b" stroke-width="1.5" />
+          <path d="M0 1h18M0 7h18M0 13h18" stroke="#172B3A" stroke-width="1.5" />
         </svg>
       </summary>
-      <div class="absolute end-0 top-12 w-56 border border-gold/25 bg-surface p-3 shadow-2xl">
+      <div class="absolute end-0 top-12 w-60 border border-line bg-white p-3 shadow-[0_16px_40px_-20px_rgba(23,43,58,0.25)]">
         {
           links.map((l) => (
             <a
               href={href(locale, l.to)}
               aria-current={isActive(l.to) ? 'page' : undefined}
               class:list={[
-                'block rounded-sm px-3 py-2.5 text-sm hover:bg-surface2',
-                isActive(l.to) ? 'text-gold' : 'text-ivory',
+                'block px-3 py-2.5 text-sm hover:bg-skysoft',
+                isActive(l.to) ? 'font-semibold text-ink' : 'text-inksoft',
               ]}
             >
               {d.nav[l.key]}
@@ -101,13 +97,13 @@ const isActive = (to: string) => (to === '/' ? base === '/' : base === to);
         }
         <a
           href={href(locale, '/hire')}
-          class="mt-1 block rounded-sm bg-gold px-3 py-2.5 text-center text-sm font-medium text-ink"
+          class="mt-1 block bg-ink px-3 py-2.5 text-center text-sm font-medium text-paper"
         >
           {d.nav.hire}
         </a>
         <a
           href={href(other, base)}
-          class="mt-1 block border-t border-gold/20 px-3 pt-3 text-center text-sm text-muted"
+          class="mt-1 block border-t border-line px-3 pt-3 text-center text-sm text-inksoft"
         >
           {other === 'en' ? 'English' : 'العربية'}
         </a>
@@ -117,16 +113,20 @@ const isActive = (to: string) => (to === '/' ? base === '/' : base === to);
 </header>
 
 <script>
-  // الشفاف يصبح سطحاً عند التمرير — تأثير هادئ فقط (بلا زجاج)
-  const nav = document.getElementById('site-nav');
-  const onScroll = () => {
-    if (!nav) return;
-    if (window.scrollY > 24) {
-      nav.classList.add('bg-ink/95', 'border-gold/20');
-    } else {
-      nav.classList.remove('bg-ink/95', 'border-gold/20');
-    }
-  };
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
+  // خلفية فاتحة صافية عند التمرير — بلا زجاج ولا ظلال مبالغ فيها
+  function initNav() {
+    const nav = document.getElementById('site-nav');
+    if (!nav || nav.dataset.bound) return;
+    nav.dataset.bound = '1';
+    const onScroll = () => {
+      if (window.scrollY > 24) {
+        nav.classList.add('bg-paper/95', 'border-line', 'shadow-[0_8px_30px_-24px_rgba(23,43,58,0.35)]');
+      } else {
+        nav.classList.remove('bg-paper/95', 'border-line', 'shadow-[0_8px_30px_-24px_rgba(23,43,58,0.35)]');
+      }
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+  document.addEventListener('astro:page-load', initNav);
 </script>

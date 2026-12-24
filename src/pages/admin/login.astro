@@ -8,50 +8,39 @@ const locale = getLocale(Astro.currentLocale);
 const d = dict(locale);
 ---
 
-<Base title={d.admin.loginTitle} description={d.admin.loginTitle} locale={locale}>
-  <section class="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 pt-24 pb-20">
-    <div class="border border-gold/25 bg-surface p-8" data-reveal>
+<Base title={d.admin.loginTitle} description={d.admin.loginSub} locale={locale}>
+  <section class="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 pb-20 pt-28">
+    <div class="border border-line bg-white p-8" data-reveal>
       <div class="mb-8 text-center">
-        <Monogram size={48} class="mx-auto" />
-        <h1 class="mt-4 font-display text-2xl text-ivory">{d.admin.loginTitle}</h1>
+        <Monogram size={52} class="mx-auto" />
+        <h1 class="mt-5 font-display text-2xl font-semibold text-ink">{d.admin.loginTitle}</h1>
+        <p class="mt-1 text-sm text-inksoft">{d.admin.loginSub}</p>
       </div>
 
       {
         !supabaseReady && (
-          <p class="border border-gold/30 p-4 text-center text-sm text-muted">
-            لم تُضبط متغيرات Supabase بعد — أضف PUBLIC_SUPABASE_URL و PUBLIC_SUPABASE_ANON_KEY في .env ثم أعد البناء.
+          <p class="mb-6 border border-gold bg-skysoft p-4 text-center text-sm text-inksoft">
+            {d.admin.notReady}
           </p>
         )
       }
 
       <form id="admin-login" class="space-y-5" data-ready={supabaseReady ? '1' : '0'}>
         <label class="block">
-          <span class="smallcaps mb-2 block text-muted">{d.admin.email}</span>
-          <input
-            type="email"
-            name="email"
-            required
-            autocomplete="username"
-            class="w-full border border-gold/25 bg-ink px-4 py-3 text-ivory outline-none focus:border-gold"
-          />
+          <span class="micro mb-2 block text-inksoft">{d.admin.email}</span>
+          <input type="email" name="email" required autocomplete="username" class="field" />
         </label>
         <label class="block">
-          <span class="smallcaps mb-2 block text-muted">{d.admin.password}</span>
-          <input
-            type="password"
-            name="password"
-            required
-            autocomplete="current-password"
-            class="w-full border border-gold/25 bg-ink px-4 py-3 text-ivory outline-none focus:border-gold"
-          />
+          <span class="micro mb-2 block text-inksoft">{d.admin.password}</span>
+          <input type="password" name="password" required autocomplete="current-password" class="field" />
         </label>
         <button
           type="submit"
-          class="w-full border border-gold bg-gold px-6 py-3.5 font-medium text-ink transition-colors hover:bg-goldsoft"
+          class="w-full bg-ink px-6 py-3.5 font-medium text-paper transition-colors hover:bg-blueink disabled:opacity-60"
         >
           {d.admin.login}
         </button>
-        <p id="login-status" class="text-center text-sm" role="status"></p>
+        <p id="login-status" class="text-center text-sm" role="status" aria-live="polite"></p>
       </form>
     </div>
   </section>
@@ -59,43 +48,53 @@ const d = dict(locale);
   <script>
     import { supabase } from '../../lib/supabase';
 
-    const form = document.getElementById('admin-login') as HTMLFormElement | null;
-    const status = document.getElementById('login-status');
-    let signedIn = false;
-    // إن وُجدت جلسة فعلاً → انتقل مباشرة إلى اللوحة
-    if (supabase && form?.dataset.ready === '1') {
-      supabase.auth.getSession().then(({ data }) => {
-        if (data.session) window.location.href = '/admin/';
-      });
-      // التقاط حدث تسجيل الدخول كمسار احتياطي (بلا تسابق مع التوجيه)
-      supabase.auth.onAuthStateChange((event) => {
-        if (event === 'SIGNED_IN' && signedIn) window.location.href = '/admin/';
-      });
-    }
-    form?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!supabase || form.dataset.ready !== '1') return;
-      const fd = new FormData(form);
-      const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
-      if (btn) btn.disabled = true;
-      if (status) {
+    function initLogin() {
+      const form = document.getElementById('admin-login') as HTMLFormElement | null;
+      const status = document.getElementById('login-status');
+      if (!form || !status || form.dataset.bound) return;
+      form.dataset.bound = '1';
+      let signedIn = false;
+
+      // إن وُجدت جلسة → تحقق من صلاحية الإدارة ثم انتقل للوحة
+      if (supabase && form.dataset.ready === '1') {
+        supabase.auth.getSession().then(async ({ data }) => {
+          if (!data.session) return;
+          const { data: isAdmin } = await supabase!.rpc('is_admin');
+          if (isAdmin === true) window.location.href = '/admin/';
+        });
+        supabase.auth.onAuthStateChange((event) => {
+          if (event === 'SIGNED_IN' && signedIn) window.location.href = '/admin/';
+        });
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!supabase || form.dataset.ready !== '1') return;
+        const fd = new FormData(form);
+        const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+        if (btn) btn.disabled = true;
         status.textContent = '…';
-        status.className = 'text-center text-sm text-muted';
-      }
-      const { error } = await supabase.auth.signInWithPassword({
-        email: String(fd.get('email')),
-        password: String(fd.get('password')),
-      });
-      if (error) {
-        if (status) {
-          status.textContent = 'بيانات الدخول غير صحيحة — حاول مجدداً';
+        status.className = 'text-center text-sm text-inksoft';
+        const { error } = await supabase.auth.signInWithPassword({
+          email: String(fd.get('email')),
+          password: String(fd.get('password')),
+        });
+        if (error) {
+          status.textContent = errorMsg();
           status.className = 'text-center text-sm text-danger';
+          if (btn) btn.disabled = false;
+        } else {
+          signedIn = true;
+          window.location.href = '/admin/';
         }
-        if (btn) btn.disabled = false;
-      } else {
-        signedIn = true;
-        window.location.href = '/admin/';
+      });
+
+      function errorMsg(): string {
+        return document.documentElement.lang === 'en'
+          ? 'Invalid credentials — try again'
+          : 'بيانات الدخول غير صحيحة — حاول مجدداً';
       }
-    });
+    }
+    document.addEventListener('astro:page-load', initLogin);
   </script>
 </Base>

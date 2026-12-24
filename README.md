@@ -1,59 +1,153 @@
-# 9.bvj | كريم — الموقع الرسمي
+# KAREEM — 9.bvj | الموقع الرسمي
 
-> موقع ثابت عربي/إنجليزي (RTL أولاً) لصفحة **@9.bvj** — كليبس من سلسلة وحي.
-> مبني بـ **Astro 7 + Tailwind 4 + Supabase** — يُنشر على أي استضافة ثابتة.
+المقر الرقمي الرسمي للعلامة الشخصية **9.bvj** — كريم، صانع محتوى وكليبر من تلمسان، الجزائر.
 
-## 🚀 التشغيل
+هوية بصرية **«سماء وحبر» (Sky & Ink)**: فخامة تحريرية فاتحة × حداثة سويسرية × شخصية معاصرة — خلفية فاتحة `#F7F8F6`، حبر عميق `#172B3A`، أزرق سماوي توقيعي `#B9D9EC`، ولمسات ذهب مكتوم `#B89A62`.
+
+## التقنيات
+
+- **Astro 7** (مخرجات ثابتة Static HTML + Progressive Enhancement — بلا SSR ولا خادم دائم)
+- **TypeScript strict** + **Tailwind CSS 4**
+- **Supabase** (اتصال من المتصفح فقط بمفتاح عام `anon` — RLS يحمي كل شيء)
+- خطوط محلية `@fontsource` (Alexandria للعناوين · IBM Plex Sans Arabic للنصوص · Amiri للآيات) — بلا CDN
+- **بلا مكتبات واجهات ثقيلة** — JavaScript أصلي خفيف فقط
+
+## الصفحات
+
+| المسار | المحتوى |
+|---|---|
+| `/` | غلاف تحريري غير متناظر + 4 عدّادات حية + الأكثر مشاهدة (بالمشاهدات الحقيقية فقط) + دعوة |
+| `/reels` | معرض أعمال — أغلفة حقيقية أو هندسية مرسومة، ترتيب حقيقي، ربط بالحلقات |
+| `/episodes` | أرشيف مطبوع بمراسي `#ep-N` + ربط ثنائي مع الريلز + أزرار YouTube تظهر عند إضافة روابطها |
+| `/about` | القصة (من الصفر — وهداني الله) + محطات زمنية لاتينية + الخدمات |
+| `/stats` | لوحة أرقام تحريرية عملاقة + منصات + تفاعل + أفضل الأعمال + آخر تحديث — حية من Supabase |
+| `/hire` | نموذج كليبينغ بحماية Honeypot وتحقق ومنع إرسال مكرر → جدول `leads` |
+| `/admin` | لوحة إدارة مخفية عن القائمة — عروض + أرقام + حلقات + ريلز (بصلاحيات Admin حقيقية) |
+| `/en/*` | النسخة الإنجليزية الكاملة (LTR) |
+| `404.html` | صفحة غير موجودة بهوية العلامة |
+
+## التشغيل من الصفر
 
 ```bash
-npm install          # التبعيات
-cp .env.example .env # مفاتيح Supabase (اختياري — البناء يعمل بدونها)
-npm run dev          # خادم التطوير
-npm run build        # بناء الإنتاج → dist/
-npm run preview      # معاينة الإنتاج
+# 1) المتطلبات: Node 20+
+npm install
+
+# 2) متغيرات البيئة
+cp .env.example .env
+# ثم املأ القيم من Supabase Dashboard → Project Settings → API
+
+# 3) التطوير
+npm run dev        # http://localhost:4321
+
+# 4) الفحص والبناء (يشمل بوابة الأرقام اللاتينية ومدقق البيانات)
+npm run check      # astro check — يجب: 0 أخطاء · 0 تحذيرات
+npm run build      # validate-data → astro build → فحص ٠١٢٣٤٥٦٧٨٩ (يفشل البناء إن ظهرت)
+npm run preview    # معاينة المخرجات المبنية
+
+# 5) الاختبارات الشاملة (يشغّل بناءً وخادماً وهمياً ويفحص 87 حالة)
+npm test
+
+# 6) إعادة توليد صورة OG (اختياري)
+npm run og
 ```
 
-## 🗂️ الهيكل
+**بدون مفاتيح Supabase**: الموقع يعمل كاملاً بالقيم الحقيقية المدمجة في `src/data/*.json` — النموذج يعرض رسالة وضع تجريبي، والتحديث الحي معطّل بأمان.
+
+## متغيرات البيئة
 
 ```
-docs/          PLAN · ARCHITECTURE · DESIGN (قرارات التصميم والهندسة)
-src/pages/     الصفحات (عربي /) + مرآة إنجليزية (/en/*) + /admin
-src/components Hero-side components: Nav, ReelCard, StatCounter, Monogram…
-src/data/      reels.json · stats.json · episodes.json · site.json  ← مصدر الحقيقة
-src/i18n/      ar.json · en.json
-supabase/      schema.sql (جدول leads + RLS)
-public/        favicon · manifest
+PUBLIC_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+PUBLIC_SUPABASE_ANON_KEY=eyJ...   # المفتاح العام anon فقط
 ```
 
-## 🌐 النشر (Portable)
+**ممنوع منعاً باتاً** وضع `service_role` أو أي مفتاح سري في الكود أو Git — المفتاح العام anon مصمم للمتصفح وسياسات RLS هي خط الدفاع الحقيقي.
 
-| الاستضافة | الطريقة |
-|---|---|
-| GitHub Pages | `.github/workflows/deploy.yml` — يبني وينشر تلقائياً |
-| Cloudflare Pages | build `npm run build` · output `dist` |
-| Netlify | `netlify.toml` جاهز |
-| Vercel | `vercel.json` جاهز |
+## إعداد Supabase من الصفر
 
-المتغيرات (اختيارية): `PUBLIC_SUPABASE_URL` · `PUBLIC_SUPABASE_ANON_KEY` (انظر `.env.example`).
+1. أنشئ مشروعاً على [supabase.com](https://supabase.com) (الخطة المجانية تكفي).
+2. **SQL Editor** → الصق محتوى `supabase/schema.sql` كاملاً → Run. (الملف idempotent — آمن عند التكرار.)
+   - ينشئ: `leads` · `settings` · `episodes` · `reels` · `admin_users` + دالة `is_admin()` + كل سياسات RLS + بذر البيانات الحقيقية.
+3. **Authentication → Users → Add user** → أنشئ حسابك (بريد + كلمة مرور، مع Auto Confirm).
+4. **SQL Editor** → امنح حسابك صلاحية الإدارة (هذه الخطوة اليدوية الوحيدة المتبقية):
+   ```sql
+   insert into public.admin_users (user_id)
+   select id from auth.users where email = 'بريدك@example.com'
+   on conflict (user_id) do nothing;
+   ```
+5. ضع الرابط ومفتاح `anon` في `.env` وأعد البناء/النشر.
 
-## 🔐 لوحة الأدمن
+### نموذج الأمان (RLS)
 
-1. أنشئ مشروع Supabase وشغّل `supabase/schema.sql`.
-2. Authentication → Invite user: بريدك (حساب الأدمن).
-3. اضبط `.env` وأعد البناء → سجل الدخول على `/admin`.
-4. العروض الواردة من `/hire` تظهر في صندوق العروض مع تحديث الحالة.
+| الجدول | القراءة | الكتابة |
+|---|---|---|
+| `settings` | عامة (مفتاح `stats` فقط) | Admin فقط (`is_admin()`) |
+| `episodes` | عامة | Admin فقط |
+| `reels` | عامة | Admin فقط |
+| `leads` | **Admin فقط** — بيانات العملاء لا تُكشف للعامة | إدراج عام مضبوط (`status='new'` إجبارياً) |
+| `admin_users` | المستخدم يقرأ صفّه فقط | لا كتابة من العميل إطلاقاً |
 
-## 📐 القواعد
+**تسجيل الدخول وحده لا يكفي للإدارة** — لوحة `/admin` تستدعي `rpc('is_admin')` التي تفحص جدول `admin_users` من جهة القاعدة، وكل سياسات RLS تستخدم الدالة نفسها. إخفاء عناصر الواجهة ليس خط الدفاع — القاعدة هي خط الدفاع.
 
-- **التصميم:** `docs/DESIGN.md` — «نور وذهب» + مبادئ مضادة للنمطية (لا تدرّجات AI، لا إيموجي، لا زجاج).
-- **الشركاء:** ترتيل والشيخ أحمد نفيس **لا يُذكران** في الموقع (شركاء لفترة الحملة فقط).
-- **الخطوط:** محلية عبر @fontsource — لا CDN خارجي.
-- **البيانات:** عدّل `src/data/*.json` وارفع — لا قاعدة بيانات للمحتوى الثابت.
+## لوحة الإدارة `/admin` (مخفية عن القائمة)
 
-## 🔄 تحديث أرقام إنستغرام تلقائياً
+- **العروض**: صندوق وارد + تغيير الحالة (جديد/قيد المراجعة/مقبول/مرفوض)
+- **الأرقام**: متابعو إنستغرام · تيك توك · الجمهور · أعلى مشاهدة · المنشورات · **معدل التفاعل** · تاريخ التحديث → الموقع يتحدث فوراً بلا إعادة بناء
+- **الحلقات**: إضافة/تعديل/**حذف** روابط يوتيوب + إدارة البلاي ليست الكامل
+- **الريلز**: إضافة/تعديل/حذف كامل — العنوان والتاريخ والمدة والمشاهدات (فارغ = مخفية) والإعجابات والحلقة المرتبطة والغلاف وإظهار/إخفاء المعلومات الاختيارية والتتويج
 
-- **الأداة:** [instaloader](https://github.com/instaloader/instaloader) (مفتوح المصدر، 14k+ ★، MIT)
-- **التشغيل:** GitHub Actions يومياً 06:30 (DZ) → يجلب المتابعين → يحدّث `src/data/stats.json` → يرفع → الموقع يُعاد بناؤه تلقائياً
-- **التشغيل اليدوي:** تبويب Actions → "Update IG stats" → Run workflow
-- عند حجب إنستغرام: تُبقى الأرقام القديمة (لا فشل)
-- اختياري: أضف `vars.SUPABASE_URL` + `secrets.SUPABASE_SERVICE_ROLE_KEY` لتحديث الأرقام الحية أيضاً
+## البيانات — مصدر الحقيقة
+
+`src/data/reels.json` · `src/data/episodes.json` · `src/data/stats.json` — **الملفات المرفقة هي المصدر المعتمد** (لا اختراع). مدقق `scripts/validate-data.mjs` يفحص الأنواع قبل كل بناء: `views: null` = مشاهدات مخفية تُعرض `—` ولا تدخل الترتيب · المجهول = `—` (لا صفر بديل).
+
+عند وجود صفوف في جدول `reels` بقاعدة البيانات، تُعرض هي في الصفحات (تُدار من اللوحة)؛ وإلا تبقى بيانات JSON الاحتياطية.
+
+## قواعد المحتوى (مفروضة آلياً)
+
+- **أرقام لاتينية 0-9 حصراً** — بوابة `scripts/check-latin-digits.mjs` تُفشل البناء كله إن ظهر `٠-٩` في HTML المبني أو مصادر النصوص
+- **لا بيانات وهمية** — لا معادلات تقديرية (likes×3 ممنوع) ولا شهادات أو عملاء مخترعين
+- لا ذكر لشركاء الحملات · لا Hashtags · لا موسيقى · قصة «عني» كما هي: من الصفر وهداني الله
+- العربية فصحى RTL أساسية + إنجليزية مترجمة ترجمة كاملة (ليست عناوين فقط)
+
+## النشر
+
+المخرجات ملفات ثابتة في `dist/` — تعمل على **Vercel / Netlify / Railway / GitHub Pages** وأي استضافة ثابتة، **بلا base path**:
+
+```bash
+npm run build   # ثم ارفع dist/
+```
+
+- `vercel.json` و`netlify.toml` جاهزان في الجذر.
+- **حدّث الدومين** في `astro.config.mjs` (`site:`) ثم في `public/robots.txt` و`public/sitemap.xml` قبل النشر النهائي (الدومين الحالي مؤقت).
+- متغيرا `PUBLIC_SUPABASE_*` يُضافان في إعدادات الاستضافة (Build Environment) — `.env` المحلي لا يُرفع إلى Git.
+
+## هيكل المشروع
+
+```
+src/
+  components/   Monogram · Nav · Footer · SectionHeading · StatCounter · ReelCard · CoverArt
+  data/         reels.json · episodes.json · stats.json · site.json   (المصدر المعتمد)
+  i18n/         ar.json · en.json · index.ts
+  layouts/      Base.astro (خطوط + SEO + ClientRouter + تهيئة الحركة)
+  lib/          supabase.ts · liveStats.ts
+  pages/        index · reels · episodes · about · stats · hire · 404 · admin/(index|login) · en/*
+  scripts/      reveal.ts (ظهور + عدّادات — أرقام لاتينية حصراً)
+  styles/       global.css (نظام التصميم الكامل — docs/DESIGN.md)
+scripts/        validate-data.mjs · check-latin-digits.mjs · make-og.mjs
+supabase/       schema.sql (v3 — جداول + RLS + بذر)
+tests/          run.mjs (جناح اختبارات شامل — npm test)
+public/         favicon.svg · og.png · manifest · robots.txt · sitemap.xml · brand/*.svg
+docs/           DESIGN.md · BRAND.md · ARCHITECTURE.md
+```
+
+## الهوية البصرية
+
+- النظام التصميمي الكامل: [`docs/DESIGN.md`](docs/DESIGN.md)
+- نظام استخدام الشعار (مساحة آمنة، حد أدنى، نسخ الألوان): [`docs/BRAND.md`](docs/BRAND.md)
+- ملفات الشعار الجاهزة: `public/brand/` (ink · gold · reverse · lockup) — SVG أصلي، لا PNG
+
+## ملاحظات تنتظر تدخلك اليدوي
+
+1. **إنشاء حساب Admin** (الخطوتان 3 و4 أعلاه) — لا يمكن إنشاؤه من الكود العام حفاظاً على الأمان.
+2. **الدومين النهائي** — حدّثه في `astro.config.mjs` ثم `robots.txt` و`sitemap.xml`.
+3. **روابط يوتيوب** — أضفها من `/admin` ← تبويب الحلقات (تظهر في الصفحات فور الحفظ).
+4. **صورة البروفايل** — لم تصلني كملف في مساحة العمل؛ صُممت الهوية من وصفها النصي (خلفية سماوية فاتحة + علامة داكنة هندسية). إن أردت دمجها كصورة حساب صغيرة في «عني»، ضعها في `public/` واربطها — لم أضعها بحجم كبير التزاماً بالمواصفة.
